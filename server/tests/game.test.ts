@@ -15,7 +15,7 @@ let baseUrl: string;
 beforeAll(async () => {
   execSync('npx prisma db push --skip-generate', {
     cwd: path.resolve(__dirname, '..'),
-    env: { ...process.env, DATABASE_URL: 'file:./test.db' },
+    env: { ...process.env },
     stdio: 'pipe',
   });
 
