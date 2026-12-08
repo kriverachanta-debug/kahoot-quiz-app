@@ -14,7 +14,7 @@ COPY client ./client
 RUN npm --prefix client run build
 
 COPY server ./server
-RUN npx --prefix server prisma generate && npm --prefix server run build
+RUN cd /app/server && npx prisma generate && npm run build
 
 FROM node:22-alpine AS runner
 

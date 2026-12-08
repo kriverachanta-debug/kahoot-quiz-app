@@ -30,12 +30,10 @@ jobs:
       - name: Build client and server
         run: |
           npm --prefix client run build
-          npx --prefix server prisma generate
-          npm --prefix server run build
+          cd server && npx prisma generate && npm run build
 
       - name: Run server tests
         env:
           DATABASE_URL: file:./test.db
         run: |
-          npx --prefix server prisma db push --skip-generate
-          npm --prefix server test
+          cd server && npx prisma db push --skip-generate && npm test
