@@ -13,6 +13,19 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: kahoot_quiz_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost -proot"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,6 +47,6 @@ jobs:
 
       - name: Run server tests
         env:
-          DATABASE_URL: file:./test.db
+          DATABASE_URL: mysql://root:root@127.0.0.1:3306/kahoot_quiz_test
         run: |
           cd server && npx prisma db push --skip-generate && npm test

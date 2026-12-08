@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -24,9 +24,9 @@ model Quiz {
   authorId      String
   author        User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
   title         String
-  description   String        @default("")
-  coverImageUrl String?
-  tags          String        @default("[]") // JSON array of tag strings
+  description   String        @default("") @db.VarChar(2000)
+  coverImageUrl String?       @db.VarChar(1000)
+  tags          String        @default("[]") @db.VarChar(2000) // JSON array of tag strings
   visibility    String        @default("PRIVATE") // "PUBLIC" | "PRIVATE"
   questionOrder String        @default("SEQUENTIAL") // "SEQUENTIAL" | "RANDOM"
   createdAt     DateTime      @default(now())
@@ -54,8 +54,8 @@ model Question {
   quiz         Quiz             @relation(fields: [quizId], references: [id], onDelete: Cascade)
   orderIndex   Int
   type         String           // "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "MATCHING"
-  prompt       String
-  imageUrl     String?
+  prompt       String           @db.Text
+  imageUrl     String?          @db.VarChar(1000)
   timeLimitSec Int              @default(20)
   basePoints   Int              @default(1000)
   options      QuestionOption[]
@@ -65,9 +65,9 @@ model QuestionOption {
   id            String   @id @default(cuid())
   questionId    String
   question      Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
-  text          String
+  text          String   @db.VarChar(1000)
   isCorrect     Boolean  @default(false)
-  matchPairText String?
+  matchPairText String?  @db.VarChar(1000)
   orderIndex    Int
 }
 
@@ -77,10 +77,10 @@ model SoloAttempt {
   quiz             Quiz      @relation(fields: [quizId], references: [id], onDelete: Cascade)
   userId           String?
   user             User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  questionOrderIds String    // JSON array of ordered question IDs
+  questionOrderIds String    @db.Text // JSON array of ordered question IDs
   currentIndex     Int       @default(0)
   currentStartedAt DateTime?
-  answersJson      String    @default("{}")
+  answersJson      String    @default("{}") @db.LongText
   totalScore       Int       @default(0)
   correctCount     Int       @default(0)
   totalQuestions   Int
@@ -96,6 +96,6 @@ model GameSession {
   hostUserId  String
   host        User     @relation(fields: [hostUserId], references: [id], onDelete: Cascade)
   status      String   @default("WAITING") // "WAITING" | "IN_PROGRESS" | "FINISHED"
-  resultsJson String?
+  resultsJson String?  @db.LongText
   createdAt   DateTime @default(now())
 }

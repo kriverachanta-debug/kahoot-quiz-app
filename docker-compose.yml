@@ -5,11 +5,12 @@ services:
     restart: unless-stopped
     ports:
       - "4000:4000"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     environment:
       NODE_ENV: production
       PORT: 4000
-      DATABASE_URL: file:/app/data/kahoot.db
+      DATABASE_URL: ${DATABASE_URL:-mysql://kahoot:kahoot_quiz_2026@host.docker.internal:3306/kahoot_quiz}
       JWT_SECRET: ${JWT_SECRET:-kahoot-quiz-homelab-secret-2026}
     volumes:
-      - ./data:/app/data
       - ./uploads:/app/server/uploads

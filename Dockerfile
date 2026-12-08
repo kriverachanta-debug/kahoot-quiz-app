@@ -34,7 +34,6 @@ WORKDIR /app/server
 
 ENV NODE_ENV=production
 ENV PORT=4000
-ENV DATABASE_URL=file:/app/data/kahoot.db
 
 EXPOSE 4000
 
