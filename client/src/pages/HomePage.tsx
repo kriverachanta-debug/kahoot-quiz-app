@@ -1,25 +1,19 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import {
-  Gamepad2,
-  Globe,
-  ListOrdered,
-  Play,
-  PlusCircle,
-  Radio,
-  Search,
-  Shuffle,
-  User as UserIcon,
-} from 'lucide-react';
+import { Gamepad2, Globe, Heart, PlusCircle, Search } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { QuizSummary } from '../types';
 import { useAuth } from '../context/AuthContext';
+import { QuizCard } from '../components/QuizCard';
+
+type Scope = 'all' | 'favorites';
 
 export function HomePage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [quizzes, setQuizzes] = useState<QuizSummary[]>([]);
   const [search, setSearch] = useState('');
+  const [scope, setScope] = useState<Scope>('all');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -27,7 +21,10 @@ export function HomePage() {
     let active = true;
     setLoading(true);
     const query = search.trim() ? `?q=${encodeURIComponent(search.trim())}` : '';
-    apiFetch<{ quizzes: QuizSummary[] }>(`/api/quizzes/public${query}`)
+    const path =
+      scope === 'favorites' ? '/api/quizzes/favorites' : `/api/quizzes/public${query}`;
+
+    apiFetch<{ quizzes: QuizSummary[] }>(path)
       .then((res) => {
         if (!active) return;
         setQuizzes(res.quizzes);
@@ -44,7 +41,46 @@ export function HomePage() {
     return () => {
       active = false;
     };
-  }, [search]);
+  }, [search, scope, user?.id]);
+
+  const handleToggleFavorite = useCallback(
+    async (quiz: QuizSummary) => {
+      if (!user) {
+        navigate('/auth');
+        return;
+      }
+
+      const nextFavorite = !quiz.isFavorite;
+      setQuizzes((prev) =>
+        prev.map((item) => (item.id === quiz.id ? { ...item, isFavorite: nextFavorite } : item))
+      );
+
+      try {
+        await apiFetch(`/api/quizzes/${quiz.id}/favorite`, {
+          method: nextFavorite ? 'POST' : 'DELETE',
+        });
+        if (!nextFavorite && scope === 'favorites') {
+          setQuizzes((prev) => prev.filter((item) => item.id !== quiz.id));
+        }
+      } catch (err) {
+        setQuizzes((prev) =>
+          prev.map((item) =>
+            item.id === quiz.id ? { ...item, isFavorite: !nextFavorite } : item
+          )
+        );
+        setError((err as Error).message);
+      }
+    },
+    [user, navigate, scope]
+  );
+
+  const handleHost = (quiz: QuizSummary) => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+    navigate(`/host/${quiz.id}`);
+  };
 
   return (
     <div className="mx-auto max-w-6xl space-y-10 px-4 py-8">
@@ -86,26 +122,64 @@ export function HomePage() {
 
       {/* Public Quizzes Catalog */}
       <section className="space-y-5">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
           <div>
             <h2 className="flex items-center gap-2 text-2xl font-black text-slate-900">
-              <Globe className="h-6 w-6 text-violet-700" />
-              Cuestionarios Públicos
+              {scope === 'favorites' ? (
+                <Heart className="h-6 w-6 fill-current text-rose-600" />
+              ) : (
+                <Globe className="h-6 w-6 text-violet-700" />
+              )}
+              {scope === 'favorites' ? 'Mis Favoritos' : 'Cuestionarios Públicos'}
             </h2>
             <p className="text-sm text-slate-600">
-              Elige cualquier cuestionario público para jugarlo en Solitario o iniciar una sala Host.
+              {scope === 'favorites'
+                ? 'Los cuestionarios que guardaste con el corazón.'
+                : 'Elige cualquier cuestionario público para jugarlo en Solitario o iniciar una sala Host.'}
             </p>
           </div>
 
-          <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar cuestionario..."
-              className="w-full rounded-xl border border-violet-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
-            />
+          <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            {user && (
+              <div className="inline-flex rounded-xl border border-violet-200 bg-white p-1">
+                <button
+                  type="button"
+                  onClick={() => setScope('all')}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    scope === 'all'
+                      ? 'bg-violet-200 text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  Todos
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setScope('favorites')}
+                  className={`inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                    scope === 'favorites'
+                      ? 'bg-rose-200 text-slate-900'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Heart className="h-3.5 w-3.5" />
+                  Favoritos
+                </button>
+              </div>
+            )}
+
+            {scope === 'all' && (
+              <div className="relative w-full sm:w-72">
+                <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Buscar por título, descripción o etiqueta..."
+                  className="w-full rounded-xl border border-violet-200 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                />
+              </div>
+            )}
           </div>
         </div>
 
@@ -116,84 +190,48 @@ export function HomePage() {
         )}
 
         {loading ? (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="h-52 animate-pulse rounded-2xl border border-violet-200 bg-white/60"
+                className="h-80 animate-pulse rounded-2xl border border-violet-200 bg-white/60"
               />
             ))}
           </div>
         ) : quizzes.length === 0 ? (
           <div className="rounded-3xl border border-dashed border-violet-300 bg-white/65 p-10 text-center">
-            <p className="text-base font-bold text-slate-800">
-              Aún no hay cuestionarios públicos disponibles.
-            </p>
-            <p className="mt-1 text-sm text-slate-600">
-              Crea uno y marca su visibilidad como <strong>Público</strong> para verlo aquí.
-            </p>
+            {scope === 'favorites' ? (
+              <>
+                <Heart className="mx-auto mb-2 h-8 w-8 text-rose-400" />
+                <p className="text-base font-bold text-slate-800">
+                  Aún no tienes cuestionarios favoritos.
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Pulsa el corazón en cualquier cuestionario para guardarlo aquí.
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="text-base font-bold text-slate-800">
+                  Aún no hay cuestionarios públicos disponibles.
+                </p>
+                <p className="mt-1 text-sm text-slate-600">
+                  Crea uno y marca su visibilidad como <strong>Público</strong> para verlo aquí.
+                </p>
+              </>
+            )}
           </div>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {quizzes.map((quiz) => (
-              <article
+              <QuizCard
                 key={quiz.id}
-                className="flex flex-col justify-between rounded-2xl border border-violet-200 bg-white/85 p-5 shadow-md shadow-violet-100/60 transition hover:border-violet-400"
-              >
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between gap-2 text-xs text-slate-700">
-                    <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 font-bold text-slate-800">
-                      <UserIcon className="h-3 w-3 text-rose-700" /> {quiz.author.username}
-                    </span>
-                    <span className="inline-flex items-center gap-1 rounded-md bg-sky-100 px-2 py-0.5 font-bold text-sky-950">
-                      {quiz.questionOrder === 'RANDOM' ? (
-                        <>
-                          <Shuffle className="h-3 w-3" /> Aleatorio
-                        </>
-                      ) : (
-                        <>
-                          <ListOrdered className="h-3 w-3" /> En orden
-                        </>
-                      )}
-                    </span>
-                  </div>
-
-                  <h3 className="text-lg font-extrabold text-slate-900">{quiz.title}</h3>
-                  <p className="line-clamp-2 text-sm text-slate-600">
-                    {quiz.description || 'Sin descripción.'}
-                  </p>
-                </div>
-
-                <div className="mt-5 space-y-3 border-t border-slate-200 pt-4">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                    {quiz._count.questions}{' '}
-                    {quiz._count.questions === 1 ? 'pregunta' : 'preguntas'}
-                  </p>
-
-                  <div className="grid grid-cols-2 gap-2.5">
-                    <button
-                      onClick={() => navigate(`/solo/${quiz.id}`)}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-emerald-200"
-                    >
-                      <Play className="h-4 w-4 text-emerald-800" />
-                      Solitario
-                    </button>
-                    <button
-                      onClick={() => {
-                        if (!user) {
-                          navigate('/auth');
-                          return;
-                        }
-                        navigate(`/host/${quiz.id}`);
-                      }}
-                      className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-violet-300 bg-violet-200 px-3 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-violet-300"
-                    >
-                      <Radio className="h-4 w-4 text-violet-800" />
-                      Host
-                    </button>
-                  </div>
-                </div>
-              </article>
+                quiz={quiz}
+                onSolo={() => navigate(`/solo/${quiz.id}`)}
+                onHost={() => handleHost(quiz)}
+                onToggleFavorite={() => void handleToggleFavorite(quiz)}
+                hostDisabled={false}
+              />
             ))}
           </div>
         )}
