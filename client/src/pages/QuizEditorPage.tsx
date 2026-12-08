@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import { ImageUploadField } from '../components/ImageUploadField';
+import { QuizImportExport } from '../components/QuizImportExport';
 import {
   EditableOption,
   EditableQuestion,
@@ -66,6 +67,7 @@ export function QuizEditorPage() {
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [importError, setImportError] = useState('');
 
   useEffect(() => {
     if (!id) return;
@@ -378,14 +380,30 @@ export function QuizEditorPage() {
             <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">
               Preguntas ({questions.length})
             </h2>
-            <button
-              type="button"
-              onClick={() => setQuestions((prev) => [...prev, createEmptyQuestion()])}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300 bg-violet-100 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-violet-200 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
-            >
-              <Plus className="h-4 w-4" /> Añadir pregunta
-            </button>
+            <div className="flex items-center gap-2">
+              <QuizImportExport
+                questions={questions}
+                onImport={(nextQuestions) => {
+                  setQuestions(nextQuestions);
+                  setImportError('');
+                }}
+                onError={setImportError}
+              />
+              <button
+                type="button"
+                onClick={() => setQuestions((prev) => [...prev, createEmptyQuestion()])}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300 bg-violet-100 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-violet-200 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
+              >
+                <Plus className="h-4 w-4" /> Añadir pregunta
+              </button>
+            </div>
           </div>
+
+          {importError && (
+            <div className="rounded-xl border border-rose-300 bg-rose-100 p-3 text-xs font-semibold text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200 mb-4">
+              {importError}
+            </div>
+          )}
 
           {questions.map((q, qIdx) => (
             <div
