@@ -15,6 +15,9 @@ export interface QuizSummary {
   description: string;
   visibility: QuizVisibility;
   questionOrder: QuestionOrder;
+  coverImageUrl: string | null;
+  tags: string[];
+  isFavorite: boolean;
   createdAt: string;
   updatedAt: string;
   author: { id: string; username: string };
@@ -30,6 +33,7 @@ export interface EditableOption {
 export interface EditableQuestion {
   type: QuestionType;
   prompt: string;
+  imageUrl: string | null;
   timeLimitSec: number;
   basePoints: number;
   options: EditableOption[];
@@ -41,12 +45,15 @@ export interface QuizDetail {
   description: string;
   visibility: QuizVisibility;
   questionOrder: QuestionOrder;
+  coverImageUrl: string | null;
+  tags: string[];
   authorId: string;
   questions: Array<{
     id: string;
     orderIndex: number;
     type: QuestionType;
     prompt: string;
+    imageUrl: string | null;
     timeLimitSec: number;
     basePoints: number;
     options: Array<{
@@ -64,6 +71,7 @@ export interface PlayerQuestion {
   orderIndex: number;
   type: QuestionType;
   prompt: string;
+  imageUrl?: string | null;
   timeLimitSec: number;
   basePoints: number;
   options: Array<{

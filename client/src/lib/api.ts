@@ -36,3 +36,11 @@ export async function apiFetch<T>(
   }
   return data as T;
 }
+
+export async function uploadImage(dataUrl: string): Promise<string> {
+  const res = await apiFetch<{ url: string }>('/api/uploads/image', {
+    method: 'POST',
+    body: JSON.stringify({ dataUrl }),
+  });
+  return res.url;
+}

@@ -248,6 +248,13 @@ export function QuestionInteractiveView({
         <h2 className="text-2xl font-extrabold leading-snug text-slate-900 sm:text-3xl">
           {question.prompt}
         </h2>
+        {question.imageUrl && (
+          <img
+            src={question.imageUrl}
+            alt={question.prompt}
+            className="mx-auto mt-5 max-h-72 w-auto max-w-full rounded-2xl border border-violet-200 object-contain shadow-sm"
+          />
+        )}
       </div>
 
       {/* Feedback Banner when locked / answered */}

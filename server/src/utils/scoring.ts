@@ -15,6 +15,7 @@ export interface ScoringQuestion {
   orderIndex: number;
   type: string;
   prompt: string;
+  imageUrl?: string | null;
   timeLimitSec: number;
   basePoints: number;
   options: ScoringOption[];
@@ -63,6 +64,7 @@ export function sanitizeQuestionForPlayer(question: ScoringQuestion) {
     orderIndex: question.orderIndex,
     type: question.type as QuestionType,
     prompt: question.prompt,
+    imageUrl: question.imageUrl ?? null,
     timeLimitSec: question.timeLimitSec,
     basePoints: question.basePoints,
     options: sortedOptions.map((o) => ({

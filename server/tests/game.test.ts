@@ -359,4 +359,90 @@ describe('Quiz platform API and Host real-time flow', () => {
     playerBSocket.disconnect();
     guestSocket.disconnect();
   }, 15000);
+
+  it('stores quiz cover, tags and question images, and toggles favorites', async () => {
+    const createRes = await request(httpServer)
+      .post('/api/quizzes')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({
+        title: 'Con Portada',
+        description: 'Metadatos del cuestionario',
+        visibility: 'PUBLIC',
+        questionOrder: 'SEQUENTIAL',
+        coverImageUrl: '/uploads/cover.png',
+        tags: ['ciencia', 'general'],
+        questions: [
+          {
+            type: 'SINGLE_CHOICE',
+            prompt: '¿Cuál es el planeta rojo?',
+            imageUrl: '/uploads/mars.png',
+            timeLimitSec: 15,
+            basePoints: 1000,
+            options: [
+              { text: 'Marte', isCorrect: true },
+              { text: 'Venus', isCorrect: false },
+            ],
+          },
+        ],
+      });
+
+    expect(createRes.status).toBe(201);
+    const newQuizId = createRes.body.quiz.id;
+    expect(createRes.body.quiz.coverImageUrl).toBe('/uploads/cover.png');
+    expect(createRes.body.quiz.tags).toEqual(['ciencia', 'general']);
+
+    const detail = await request(httpServer)
+      .get(`/api/quizzes/${newQuizId}`)
+      .set('Authorization', `Bearer ${tokenA}`);
+    expect(detail.status).toBe(200);
+    expect(detail.body.quiz.questions[0].imageUrl).toBe('/uploads/mars.png');
+
+    const publicAsGuest = await request(httpServer).get('/api/quizzes/public');
+    const guestEntry = publicAsGuest.body.quizzes.find(
+      (q: { id: string }) => q.id === newQuizId
+    );
+    expect(guestEntry.tags).toEqual(['ciencia', 'general']);
+    expect(guestEntry.isFavorite).toBe(false);
+
+    const favoriteUnauthorized = await request(httpServer).post(
+      `/api/quizzes/${newQuizId}/favorite`
+    );
+    expect(favoriteUnauthorized.status).toBe(401);
+
+    const favorite = await request(httpServer)
+      .post(`/api/quizzes/${newQuizId}/favorite`)
+      .set('Authorization', `Bearer ${tokenB}`);
+    expect(favorite.status).toBe(201);
+    expect(favorite.body.isFavorite).toBe(true);
+
+    const publicAsUserB = await request(httpServer)
+      .get('/api/quizzes/public')
+      .set('Authorization', `Bearer ${tokenB}`);
+    expect(
+      publicAsUserB.body.quizzes.find((q: { id: string }) => q.id === newQuizId).isFavorite
+    ).toBe(true);
+
+    const favorites = await request(httpServer)
+      .get('/api/quizzes/favorites')
+      .set('Authorization', `Bearer ${tokenB}`);
+    expect(favorites.body.quizzes.some((q: { id: string }) => q.id === newQuizId)).toBe(true);
+
+    const soloStart = await request(httpServer)
+      .post('/api/solo/start')
+      .set('Authorization', `Bearer ${tokenB}`)
+      .send({ quizId: newQuizId });
+    expect(soloStart.status).toBe(201);
+    expect(soloStart.body.question.imageUrl).toBe('/uploads/mars.png');
+
+    const unfavorite = await request(httpServer)
+      .delete(`/api/quizzes/${newQuizId}/favorite`)
+      .set('Authorization', `Bearer ${tokenB}`);
+    expect(unfavorite.status).toBe(200);
+    expect(unfavorite.body.isFavorite).toBe(false);
+
+    const favoritesAfter = await request(httpServer)
+      .get('/api/quizzes/favorites')
+      .set('Authorization', `Bearer ${tokenB}`);
+    expect(favoritesAfter.body.quizzes.some((q: { id: string }) => q.id === newQuizId)).toBe(false);
+  });
 });

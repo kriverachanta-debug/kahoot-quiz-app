@@ -13,6 +13,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
+import { ImageUploadField } from '../components/ImageUploadField';
 import {
   EditableOption,
   EditableQuestion,
@@ -27,6 +28,7 @@ function createEmptyQuestion(type: QuestionType = 'SINGLE_CHOICE'): EditableQues
     return {
       type,
       prompt: '',
+      imageUrl: null,
       timeLimitSec: 25,
       basePoints: 1000,
       options: [
@@ -39,6 +41,7 @@ function createEmptyQuestion(type: QuestionType = 'SINGLE_CHOICE'): EditableQues
   return {
     type,
     prompt: '',
+    imageUrl: null,
     timeLimitSec: 20,
     basePoints: 1000,
     options: [
@@ -57,6 +60,8 @@ export function QuizEditorPage() {
   const [description, setDescription] = useState('');
   const [visibility, setVisibility] = useState<QuizVisibility>('PUBLIC');
   const [questionOrder, setQuestionOrder] = useState<QuestionOrder>('SEQUENTIAL');
+  const [coverImageUrl, setCoverImageUrl] = useState<string | null>(null);
+  const [tagsInput, setTagsInput] = useState('');
   const [questions, setQuestions] = useState<EditableQuestion[]>([createEmptyQuestion()]);
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
@@ -72,11 +77,14 @@ export function QuizEditorPage() {
         setDescription(q.description);
         setVisibility(q.visibility);
         setQuestionOrder(q.questionOrder);
+        setCoverImageUrl(q.coverImageUrl ?? null);
+        setTagsInput((q.tags ?? []).join(', '));
         if (q.questions?.length) {
           setQuestions(
             q.questions.map((item) => ({
               type: item.type,
               prompt: item.prompt,
+              imageUrl: item.imageUrl ?? null,
               timeLimitSec: item.timeLimitSec,
               basePoints: item.basePoints,
               options: item.options.map((o) => ({
@@ -175,9 +183,16 @@ export function QuizEditorPage() {
         description,
         visibility,
         questionOrder,
+        coverImageUrl,
+        tags: tagsInput
+          .split(',')
+          .map((tag) => tag.trim())
+          .filter(Boolean)
+          .slice(0, 8),
         questions: questions.map((q) => ({
           type: q.type,
           prompt: q.prompt,
+          imageUrl: q.imageUrl,
           timeLimitSec: Number(q.timeLimitSec),
           basePoints: Number(q.basePoints),
           options: q.options.map((o) => ({
@@ -266,6 +281,32 @@ export function QuizEditorPage() {
               placeholder="Describe brevemente de qué trata tu cuestionario..."
               className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
             />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <ImageUploadField
+              label="Portada del cuestionario"
+              value={coverImageUrl}
+              onChange={setCoverImageUrl}
+              hint="Opcional. Se mostrará en la card del cuestionario."
+              previewClassName="h-32"
+            />
+
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Etiquetas
+              </label>
+              <input
+                type="text"
+                value={tagsInput}
+                onChange={(e) => setTagsInput(e.target.value)}
+                placeholder="Ej. ciencia, historia, cultura"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+              />
+              <p className="mt-1.5 text-[11px] text-slate-500">
+                Separa las etiquetas con comas (máximo 8).
+              </p>
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -429,6 +470,14 @@ export function QuizEditorPage() {
                 onChange={(e) => updateQuestion(qIdx, { prompt: e.target.value })}
                 placeholder="Escribe el enunciado de la pregunta..."
                 className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+              />
+
+              <ImageUploadField
+                label="Imagen de la pregunta (opcional)"
+                value={q.imageUrl}
+                onChange={(url) => updateQuestion(qIdx, { imageUrl: url })}
+                hint="Se mostrará junto al enunciado en solitario y en la partida en vivo."
+                previewClassName="h-36"
               />
 
               {/* Options or Matching Pairs */}
