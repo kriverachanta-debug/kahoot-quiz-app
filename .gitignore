@@ -17,6 +17,7 @@ coverage/
 npm-debug.log*
 
 # Local databases and uploaded files
+/data/
 /server/prisma/*.db
 /server/prisma/*.db-*
 /server/uploads/*

@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - master
+      - deploy
+  pull_request:
+    branches:
+      - master
+      - deploy
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: |
+          npm ci --prefix client
+          npm ci --prefix server
+
+      - name: Build client and server
+        run: |
+          npm --prefix client run build
+          npx --prefix server prisma generate
+          npm --prefix server run build
+
+      - name: Run server tests
+        env:
+          DATABASE_URL: file:./test.db
+        run: |
+          npx --prefix server prisma db push --skip-generate
+          npm --prefix server test

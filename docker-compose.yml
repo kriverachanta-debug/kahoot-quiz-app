@@ -1,0 +1,15 @@
+services:
+  kahoot-quiz-app:
+    build: .
+    container_name: kahoot-quiz-app
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: file:/app/data/kahoot.db
+      JWT_SECRET: ${JWT_SECRET:-kahoot-quiz-homelab-secret-2026}
+    volumes:
+      - ./data:/app/data
+      - ./uploads:/app/server/uploads
