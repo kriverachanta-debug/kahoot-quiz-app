@@ -1,0 +1,537 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import {
+  CheckSquare,
+  CircleDot,
+  Globe,
+  Link2,
+  ListOrdered,
+  Lock,
+  Plus,
+  Save,
+  Shuffle,
+  Trash2,
+} from 'lucide-react';
+import { apiFetch } from '../lib/api';
+import {
+  EditableOption,
+  EditableQuestion,
+  QuestionOrder,
+  QuestionType,
+  QuizDetail,
+  QuizVisibility,
+} from '../types';
+
+function createEmptyQuestion(type: QuestionType = 'SINGLE_CHOICE'): EditableQuestion {
+  if (type === 'MATCHING') {
+    return {
+      type,
+      prompt: '',
+      timeLimitSec: 25,
+      basePoints: 1000,
+      options: [
+        { text: '', isCorrect: true, matchPairText: '' },
+        { text: '', isCorrect: true, matchPairText: '' },
+      ],
+    };
+  }
+
+  return {
+    type,
+    prompt: '',
+    timeLimitSec: 20,
+    basePoints: 1000,
+    options: [
+      { text: '', isCorrect: true, matchPairText: '' },
+      { text: '', isCorrect: false, matchPairText: '' },
+    ],
+  };
+}
+
+export function QuizEditorPage() {
+  const { id } = useParams();
+  const isEditing = Boolean(id);
+  const navigate = useNavigate();
+
+  const [title, setTitle] = useState('');
+  const [description, setDescription] = useState('');
+  const [visibility, setVisibility] = useState<QuizVisibility>('PUBLIC');
+  const [questionOrder, setQuestionOrder] = useState<QuestionOrder>('SEQUENTIAL');
+  const [questions, setQuestions] = useState<EditableQuestion[]>([createEmptyQuestion()]);
+  const [loading, setLoading] = useState(isEditing);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!id) return;
+    setLoading(true);
+    apiFetch<{ quiz: QuizDetail }>(`/api/quizzes/${id}`)
+      .then((res) => {
+        const q = res.quiz;
+        setTitle(q.title);
+        setDescription(q.description);
+        setVisibility(q.visibility);
+        setQuestionOrder(q.questionOrder);
+        if (q.questions?.length) {
+          setQuestions(
+            q.questions.map((item) => ({
+              type: item.type,
+              prompt: item.prompt,
+              timeLimitSec: item.timeLimitSec,
+              basePoints: item.basePoints,
+              options: item.options.map((o) => ({
+                text: o.text,
+                isCorrect: o.isCorrect,
+                matchPairText: o.matchPairText ?? '',
+              })),
+            }))
+          );
+        }
+      })
+      .catch((err) => setError((err as Error).message))
+      .finally(() => setLoading(false));
+  }, [id]);
+
+  const updateQuestion = (qIdx: number, patch: Partial<EditableQuestion>) => {
+    setQuestions((prev) =>
+      prev.map((q, idx) => (idx === qIdx ? { ...q, ...patch } : q))
+    );
+  };
+
+  const changeQuestionType = (qIdx: number, newType: QuestionType) => {
+    setQuestions((prev) =>
+      prev.map((q, idx) => {
+        if (idx !== qIdx) return q;
+        let nextOptions: EditableOption[] = q.options.map((o) => ({ ...o }));
+        if (newType === 'SINGLE_CHOICE') {
+          const firstCorrect = nextOptions.findIndex((o) => o.isCorrect);
+          const targetIdx = firstCorrect >= 0 ? firstCorrect : 0;
+          nextOptions = nextOptions.map((o, oIdx) => ({
+            ...o,
+            isCorrect: oIdx === targetIdx,
+          }));
+        } else if (newType === 'MULTIPLE_CHOICE') {
+          if (!nextOptions.some((o) => o.isCorrect) && nextOptions.length > 0) {
+            nextOptions[0].isCorrect = true;
+          }
+        } else if (newType === 'MATCHING') {
+          nextOptions = nextOptions.map((o) => ({ ...o, isCorrect: true }));
+        }
+        return { ...q, type: newType, options: nextOptions };
+      })
+    );
+  };
+
+  const addOption = (qIdx: number) => {
+    setQuestions((prev) =>
+      prev.map((q, idx) => {
+        if (idx !== qIdx || q.options.length >= 6) return q;
+        return {
+          ...q,
+          options: [
+            ...q.options,
+            { text: '', isCorrect: q.type === 'MATCHING', matchPairText: '' },
+          ],
+        };
+      })
+    );
+  };
+
+  const removeOption = (qIdx: number, oIdx: number) => {
+    setQuestions((prev) =>
+      prev.map((q, idx) => {
+        if (idx !== qIdx || q.options.length <= 2) return q;
+        const next = q.options.filter((_, i) => i !== oIdx);
+        if (q.type === 'SINGLE_CHOICE' && !next.some((o) => o.isCorrect)) {
+          next[0].isCorrect = true;
+        }
+        return { ...q, options: next };
+      })
+    );
+  };
+
+  const updateOption = (qIdx: number, oIdx: number, patch: Partial<EditableOption>) => {
+    setQuestions((prev) =>
+      prev.map((q, idx) => {
+        if (idx !== qIdx) return q;
+        const nextOptions = q.options.map((opt, i) => {
+          if (q.type === 'SINGLE_CHOICE' && patch.isCorrect === true) {
+            return { ...opt, ...(i === oIdx ? patch : { isCorrect: false }) };
+          }
+          return i === oIdx ? { ...opt, ...patch } : opt;
+        });
+        return { ...q, options: nextOptions };
+      })
+    );
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    setSaving(true);
+    try {
+      const payload = {
+        title,
+        description,
+        visibility,
+        questionOrder,
+        questions: questions.map((q) => ({
+          type: q.type,
+          prompt: q.prompt,
+          timeLimitSec: Number(q.timeLimitSec),
+          basePoints: Number(q.basePoints),
+          options: q.options.map((o) => ({
+            text: o.text,
+            isCorrect: q.type === 'MATCHING' ? true : o.isCorrect,
+            matchPairText: q.type === 'MATCHING' ? o.matchPairText : null,
+          })),
+        })),
+      };
+
+      if (isEditing && id) {
+        await apiFetch(`/api/quizzes/${id}`, {
+          method: 'PUT',
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await apiFetch('/api/quizzes', {
+          method: 'POST',
+          body: JSON.stringify(payload),
+        });
+      }
+      navigate('/my-quizzes');
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-12 text-center font-medium text-slate-600">
+        Cargando cuestionario...
+      </div>
+    );
+  }
+
+  return (
+    <div className="mx-auto max-w-4xl px-4 py-8">
+      <form onSubmit={handleSave} className="space-y-8">
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <h1 className="text-3xl font-black text-slate-900">
+            {isEditing ? 'Editar cuestionario' : 'Crear nuevo cuestionario'}
+          </h1>
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-200 px-6 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50"
+          >
+            <Save className="h-4 w-4 text-emerald-900" />
+            {saving ? 'Guardando...' : 'Guardar cuestionario'}
+          </button>
+        </div>
+
+        {error && (
+          <div className="rounded-2xl border border-rose-300 bg-rose-100 p-4 text-sm font-semibold text-rose-900">
+            {error}
+          </div>
+        )}
+
+        {/* Quiz Metadata */}
+        <section className="space-y-4 rounded-3xl border border-violet-200 bg-white/90 p-6 shadow-sm">
+          <div>
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              Título del cuestionario
+            </label>
+            <input
+              type="text"
+              required
+              minLength={2}
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="Ej. Cultura General y Ciencia"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-bold text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              Descripción
+            </label>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe brevemente de qué trata tu cuestionario..."
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+            />
+          </div>
+
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Visibilidad
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setVisibility('PUBLIC')}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
+                    visibility === 'PUBLIC'
+                      ? 'border-emerald-400 bg-emerald-100 text-emerald-950'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Globe className="h-4 w-4" /> Público
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibility('PRIVATE')}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
+                    visibility === 'PRIVATE'
+                      ? 'border-amber-400 bg-amber-100 text-amber-950'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Lock className="h-4 w-4" /> Privado
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+                Orden de preguntas al jugar
+              </label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setQuestionOrder('SEQUENTIAL')}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
+                    questionOrder === 'SEQUENTIAL'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <ListOrdered className="h-4 w-4" /> Por creación
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setQuestionOrder('RANDOM')}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
+                    questionOrder === 'RANDOM'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Shuffle className="h-4 w-4" /> Aleatorio
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Questions Builder */}
+        <section className="space-y-5">
+          <div className="flex items-center justify-between">
+            <h2 className="text-xl font-black text-slate-900">
+              Preguntas ({questions.length})
+            </h2>
+            <button
+              type="button"
+              onClick={() => setQuestions((prev) => [...prev, createEmptyQuestion()])}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300 bg-violet-100 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-violet-200"
+            >
+              <Plus className="h-4 w-4" /> Añadir pregunta
+            </button>
+          </div>
+
+          {questions.map((q, qIdx) => (
+            <div
+              key={qIdx}
+              className="space-y-4 rounded-3xl border border-violet-200 bg-white/90 p-6 shadow-sm"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="rounded-lg bg-sky-100 px-3 py-1 text-xs font-black text-sky-950">
+                  Pregunta #{qIdx + 1}
+                </span>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={q.timeLimitSec}
+                    onChange={(e) =>
+                      updateQuestion(qIdx, { timeLimitSec: Number(e.target.value) })
+                    }
+                    className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+                  >
+                    {[10, 15, 20, 30, 45, 60, 90].map((sec) => (
+                      <option key={sec} value={sec}>
+                        Timer: {sec}s
+                      </option>
+                    ))}
+                  </select>
+
+                  {questions.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setQuestions((prev) => prev.filter((_, i) => i !== qIdx))
+                      }
+                      className="inline-flex items-center gap-1 rounded-xl border border-rose-300 bg-rose-100 px-2.5 py-1.5 text-xs font-bold text-rose-900 hover:bg-rose-200"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" /> Quitar
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Question Type Selector */}
+              <div className="grid gap-2 sm:grid-cols-3">
+                <button
+                  type="button"
+                  onClick={() => changeQuestionType(qIdx, 'SINGLE_CHOICE')}
+                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                    q.type === 'SINGLE_CHOICE'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <CircleDot className="h-4 w-4" /> Marca opción correcta
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changeQuestionType(qIdx, 'MULTIPLE_CHOICE')}
+                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                    q.type === 'MULTIPLE_CHOICE'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <CheckSquare className="h-4 w-4" /> Opción múltiple
+                </button>
+                <button
+                  type="button"
+                  onClick={() => changeQuestionType(qIdx, 'MATCHING')}
+                  className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
+                    q.type === 'MATCHING'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  <Link2 className="h-4 w-4" /> Enlazar respuestas
+                </button>
+              </div>
+
+              <input
+                type="text"
+                required
+                value={q.prompt}
+                onChange={(e) => updateQuestion(qIdx, { prompt: e.target.value })}
+                placeholder="Escribe el enunciado de la pregunta..."
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+              />
+
+              {/* Options or Matching Pairs */}
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                    {q.type === 'MATCHING'
+                      ? 'Pares a enlazar (Izquierda ↔ Derecha)'
+                      : q.type === 'SINGLE_CHOICE'
+                        ? 'Opciones (marca exactamente 1 correcta)'
+                        : 'Opciones (marca 1 o más correctas)'}
+                  </span>
+                  {q.options.length < 6 && (
+                    <button
+                      type="button"
+                      onClick={() => addOption(qIdx)}
+                      className="text-xs font-bold text-emerald-700 hover:underline"
+                    >
+                      + Añadir opción
+                    </button>
+                  )}
+                </div>
+
+                {q.options.map((opt, oIdx) => (
+                  <div key={oIdx} className="flex flex-wrap items-center gap-2.5">
+                    {q.type !== 'MATCHING' ? (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateOption(qIdx, oIdx, {
+                              isCorrect: q.type === 'SINGLE_CHOICE' ? true : !opt.isCorrect,
+                            })
+                          }
+                          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-bold transition ${
+                            opt.isCorrect
+                              ? 'border-emerald-400 bg-emerald-200 text-emerald-950'
+                              : 'border-slate-300 bg-slate-50 text-slate-500 hover:text-slate-800'
+                          }`}
+                          title={opt.isCorrect ? 'Respuesta correcta' : 'Marcar como correcta'}
+                        >
+                          {opt.isCorrect ? '✓' : oIdx + 1}
+                        </button>
+                        <input
+                          type="text"
+                          required
+                          value={opt.text}
+                          onChange={(e) => updateOption(qIdx, oIdx, { text: e.target.value })}
+                          placeholder={`Opción ${oIdx + 1}`}
+                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                        />
+                      </>
+                    ) : (
+                      <>
+                        <input
+                          type="text"
+                          required
+                          value={opt.text}
+                          onChange={(e) => updateOption(qIdx, oIdx, { text: e.target.value })}
+                          placeholder={`Elemento A${oIdx + 1}`}
+                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                        />
+                        <span className="font-bold text-slate-500">↔</span>
+                        <input
+                          type="text"
+                          required
+                          value={opt.matchPairText}
+                          onChange={(e) =>
+                            updateOption(qIdx, oIdx, { matchPairText: e.target.value })
+                          }
+                          placeholder={`Pareja B${oIdx + 1}`}
+                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                        />
+                      </>
+                    )}
+
+                    {q.options.length > 2 && (
+                      <button
+                        type="button"
+                        onClick={() => removeOption(qIdx, oIdx)}
+                        className="rounded-xl p-2 text-slate-500 hover:bg-rose-100 hover:text-rose-800"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={saving}
+            className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-200 px-8 py-3.5 text-base font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50"
+          >
+            <Save className="h-5 w-5 text-emerald-900" />
+            {saving ? 'Guardando...' : 'Guardar cuestionario'}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

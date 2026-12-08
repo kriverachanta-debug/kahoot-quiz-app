@@ -1,0 +1,92 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './context/AuthContext';
+import { Navbar } from './components/Navbar';
+import { HomePage } from './pages/HomePage';
+import { AuthPage } from './pages/AuthPage';
+import { MyQuizzesPage } from './pages/MyQuizzesPage';
+import { QuizEditorPage } from './pages/QuizEditorPage';
+import { SoloPlayPage } from './pages/SoloPlayPage';
+import { JoinGamePage } from './pages/JoinGamePage';
+import { HostRoomPage } from './pages/HostRoomPage';
+import { unlockAudio } from './lib/soundEffects';
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="py-16 text-center text-sm font-medium text-slate-600">
+        Verificando sesión...
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/auth" replace />;
+  }
+  return <>{children}</>;
+}
+
+export function App() {
+  useEffect(() => {
+    const handleUnlock = () => unlockAudio();
+    window.addEventListener('pointerdown', handleUnlock, { passive: true });
+    window.addEventListener('keydown', handleUnlock, { passive: true });
+    return () => {
+      window.removeEventListener('pointerdown', handleUnlock);
+      window.removeEventListener('keydown', handleUnlock);
+    };
+  }, []);
+
+  return (
+    <AuthProvider>
+      <BrowserRouter>
+        <div className="min-h-screen bg-gradient-to-br from-rose-50 via-amber-50/75 to-sky-100 text-slate-900">
+          <Navbar />
+          <main className="pb-16">
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/join" element={<JoinGamePage />} />
+              <Route path="/solo/:quizId" element={<SoloPlayPage />} />
+              <Route
+                path="/my-quizzes"
+                element={
+                  <ProtectedRoute>
+                    <MyQuizzesPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/quizzes/new"
+                element={
+                  <ProtectedRoute>
+                    <QuizEditorPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/quizzes/:id/edit"
+                element={
+                  <ProtectedRoute>
+                    <QuizEditorPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/host/:quizId"
+                element={
+                  <ProtectedRoute>
+                    <HostRoomPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </main>
+        </div>
+      </BrowserRouter>
+    </AuthProvider>
+  );
+}
+
+export default App;

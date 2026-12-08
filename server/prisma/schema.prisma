@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String        @id @default(cuid())
+  username       String        @unique
+  email          String        @unique
+  passwordHash   String
+  createdAt      DateTime      @default(now())
+  quizzes        Quiz[]
+  favorites      Favorite[]
+  soloAttempts   SoloAttempt[]
+  hostedSessions GameSession[]
+}
+
+model Quiz {
+  id            String        @id @default(cuid())
+  authorId      String
+  author        User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  title         String
+  description   String        @default("")
+  coverImageUrl String?
+  tags          String        @default("[]") // JSON array of tag strings
+  visibility    String        @default("PRIVATE") // "PUBLIC" | "PRIVATE"
+  questionOrder String        @default("SEQUENTIAL") // "SEQUENTIAL" | "RANDOM"
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  questions     Question[]
+  favorites     Favorite[]
+  soloAttempts  SoloAttempt[]
+  gameSessions  GameSession[]
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId    String
+  quiz      Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, quizId])
+}
+
+model Question {
+  id           String           @id @default(cuid())
+  quizId       String
+  quiz         Quiz             @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  orderIndex   Int
+  type         String           // "SINGLE_CHOICE" | "MULTIPLE_CHOICE" | "MATCHING"
+  prompt       String
+  imageUrl     String?
+  timeLimitSec Int              @default(20)
+  basePoints   Int              @default(1000)
+  options      QuestionOption[]
+}
+
+model QuestionOption {
+  id            String   @id @default(cuid())
+  questionId    String
+  question      Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  text          String
+  isCorrect     Boolean  @default(false)
+  matchPairText String?
+  orderIndex    Int
+}
+
+model SoloAttempt {
+  id               String    @id @default(cuid())
+  quizId           String
+  quiz             Quiz      @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  userId           String?
+  user             User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questionOrderIds String    // JSON array of ordered question IDs
+  currentIndex     Int       @default(0)
+  currentStartedAt DateTime?
+  answersJson      String    @default("{}")
+  totalScore       Int       @default(0)
+  correctCount     Int       @default(0)
+  totalQuestions   Int
+  completedAt      DateTime?
+  createdAt        DateTime  @default(now())
+}
+
+model GameSession {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  quizId      String
+  quiz        Quiz     @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  hostUserId  String
+  host        User     @relation(fields: [hostUserId], references: [id], onDelete: Cascade)
+  status      String   @default("WAITING") // "WAITING" | "IN_PROGRESS" | "FINISHED"
+  resultsJson String?
+  createdAt   DateTime @default(now())
+}

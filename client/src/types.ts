@@ -1,0 +1,101 @@
+export type QuestionType = 'SINGLE_CHOICE' | 'MULTIPLE_CHOICE' | 'MATCHING';
+export type QuestionOrder = 'SEQUENTIAL' | 'RANDOM';
+export type QuizVisibility = 'PUBLIC' | 'PRIVATE';
+
+export interface User {
+  id: string;
+  username: string;
+  email: string;
+  createdAt?: string;
+}
+
+export interface QuizSummary {
+  id: string;
+  title: string;
+  description: string;
+  visibility: QuizVisibility;
+  questionOrder: QuestionOrder;
+  createdAt: string;
+  updatedAt: string;
+  author: { id: string; username: string };
+  _count: { questions: number };
+}
+
+export interface EditableOption {
+  text: string;
+  isCorrect: boolean;
+  matchPairText: string;
+}
+
+export interface EditableQuestion {
+  type: QuestionType;
+  prompt: string;
+  timeLimitSec: number;
+  basePoints: number;
+  options: EditableOption[];
+}
+
+export interface QuizDetail {
+  id: string;
+  title: string;
+  description: string;
+  visibility: QuizVisibility;
+  questionOrder: QuestionOrder;
+  authorId: string;
+  questions: Array<{
+    id: string;
+    orderIndex: number;
+    type: QuestionType;
+    prompt: string;
+    timeLimitSec: number;
+    basePoints: number;
+    options: Array<{
+      id: string;
+      text: string;
+      isCorrect: boolean;
+      matchPairText: string | null;
+      orderIndex: number;
+    }>;
+  }>;
+}
+
+export interface PlayerQuestion {
+  id: string;
+  orderIndex: number;
+  type: QuestionType;
+  prompt: string;
+  timeLimitSec: number;
+  basePoints: number;
+  options: Array<{
+    id: string;
+    text: string;
+    orderIndex: number;
+  }>;
+  rightOptions?: string[];
+}
+
+export interface AnswerEvaluation {
+  score: number;
+  ratio: number;
+  isCorrect: boolean;
+  isPartial: boolean;
+  timedOut: boolean;
+  correctOptionIds: string[];
+  correctPairs: Array<{ optionId: string; text: string; matchPairText: string }>;
+}
+
+export interface LeaderboardEntry {
+  rank: number;
+  playerId: string;
+  nickname: string;
+  previousScore: number;
+  totalScore: number;
+  lastRoundScore: number;
+  lastRoundStatus: 'CORRECT' | 'PARTIAL' | 'WRONG' | 'TIMEOUT' | null;
+  streak: number;
+  connected: boolean;
+}
+
+export interface PodiumEntry extends LeaderboardEntry {
+  medal: 'GOLD' | 'SILVER' | 'BRONZE';
+}

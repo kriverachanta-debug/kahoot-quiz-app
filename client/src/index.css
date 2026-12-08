@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+@keyframes podiumRise {
+  0% {
+    opacity: 0;
+    transform: translateY(48px) scale(0.92);
+  }
+  70% {
+    opacity: 1;
+    transform: translateY(-6px) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes medalFloat {
+  0%, 100% {
+    transform: translateY(0) rotate(-3deg);
+  }
+  50% {
+    transform: translateY(-8px) rotate(3deg);
+  }
+}
+
+@keyframes confettiDrop {
+  0% {
+    opacity: 1;
+    transform: translateY(-20px) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(260px) rotate(540deg);
+  }
+}
+
+@keyframes rowSlideIn {
+  0% {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-podium-1 {
+  animation: podiumRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.9s both;
+}
+
+.animate-podium-2 {
+  animation: podiumRise 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.45s both;
+}
+
+.animate-podium-3 {
+  animation: podiumRise 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+}
+
+.animate-medal {
+  animation: medalFloat 2.6s ease-in-out infinite;
+}
+
+.animate-confetti {
+  animation: confettiDrop 3.2s linear infinite;
+}
+
+.animate-row-in {
+  animation: rowSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}

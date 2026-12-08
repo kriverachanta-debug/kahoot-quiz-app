@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output and tooling caches
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# Local environment and secrets
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# Local databases and uploaded files
+/server/prisma/*.db
+/server/prisma/*.db-*
+/server/uploads/*
+!/server/uploads/.gitkeep
+
+# Operating system files
+.DS_Store
+Thumbs.db
