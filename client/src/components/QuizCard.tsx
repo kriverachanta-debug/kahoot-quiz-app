@@ -34,8 +34,8 @@ export function QuizCard({
   const isPublic = quiz.visibility === 'PUBLIC';
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl border border-violet-200 bg-white/85 shadow-md shadow-violet-100/60 transition hover:border-violet-400 hover:shadow-lg">
-      <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-violet-200 via-rose-100 to-amber-100">
+    <article className="group flex flex-col overflow-hidden rounded-2xl border border-violet-200 bg-white/85 shadow-md shadow-violet-100/60 transition hover:border-violet-400 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900/85 dark:shadow-black/40 dark:hover:border-violet-500/60">
+      <div className="relative h-40 w-full overflow-hidden bg-gradient-to-br from-violet-200 via-rose-100 to-amber-100 dark:from-slate-800 dark:via-slate-800 dark:to-slate-700">
         {quiz.coverImageUrl ? (
           <img
             src={quiz.coverImageUrl}
@@ -44,7 +44,7 @@ export function QuizCard({
           />
         ) : (
           <div className="flex h-full w-full items-center justify-center">
-            <Sparkles className="h-10 w-10 text-violet-500/70" />
+            <Sparkles className="h-10 w-10 text-violet-500/70 dark:text-violet-400/70" />
           </div>
         )}
 
@@ -55,22 +55,22 @@ export function QuizCard({
             title={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
             aria-label={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
             aria-pressed={quiz.isFavorite}
-            className="absolute right-3 top-3 rounded-full border border-white/70 bg-white/90 p-2 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:text-rose-600"
+            className="absolute right-3 top-3 rounded-full border border-white/70 bg-white/90 p-2 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:text-rose-600 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-300 dark:hover:text-rose-400"
           >
             <Heart
-              className={`h-5 w-5 transition ${quiz.isFavorite ? 'fill-current text-rose-600' : ''}`}
+              className={`h-5 w-5 transition ${quiz.isFavorite ? 'fill-current text-rose-600 dark:text-rose-400' : ''}`}
             />
           </button>
         )}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700">
-          <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 font-bold text-slate-800">
-            <UserIcon className="h-3 w-3 text-rose-700" />
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300">
+          <span className="inline-flex items-center gap-1 rounded-md bg-rose-100 px-2 py-0.5 font-bold text-slate-800 dark:bg-rose-500/20 dark:text-rose-100">
+            <UserIcon className="h-3 w-3 text-rose-700 dark:text-rose-300" />
             {quiz.author.username}
           </span>
-          <span className="inline-flex items-center gap-1 rounded-md bg-sky-100 px-2 py-0.5 font-bold text-sky-950">
+          <span className="inline-flex items-center gap-1 rounded-md bg-sky-100 px-2 py-0.5 font-bold text-sky-950 dark:bg-sky-500/20 dark:text-sky-100">
             {quiz.questionOrder === 'RANDOM' ? (
               <>
                 <Shuffle className="h-3 w-3" /> Aleatorio
@@ -83,8 +83,8 @@ export function QuizCard({
           </span>
         </div>
 
-        <h3 className="mt-2.5 text-lg font-extrabold text-slate-900">{quiz.title}</h3>
-        <p className="mt-1 line-clamp-2 text-sm text-slate-600">
+        <h3 className="mt-2.5 text-lg font-extrabold text-slate-900 dark:text-slate-100">{quiz.title}</h3>
+        <p className="mt-1 line-clamp-2 text-sm text-slate-600 dark:text-slate-400">
           {quiz.description || 'Sin descripción.'}
         </p>
 
@@ -93,13 +93,13 @@ export function QuizCard({
             {quiz.tags.slice(0, 5).map((tag) => (
               <span
                 key={tag}
-                className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900"
+                className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-bold text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-100"
               >
                 #{tag}
               </span>
             ))}
             {quiz.tags.length > 5 && (
-              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600">
+              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-300">
                 +{quiz.tags.length - 5}
               </span>
             )}
@@ -107,7 +107,7 @@ export function QuizCard({
         )}
 
         <div className="mt-auto pt-4">
-          <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-xs font-bold uppercase tracking-wider text-slate-500">
+          <div className="flex items-center justify-between border-t border-slate-200 pt-3 text-xs font-bold uppercase tracking-wider text-slate-500 dark:border-slate-700 dark:text-slate-400">
             <span>
               {quiz._count.questions}{' '}
               {quiz._count.questions === 1 ? 'pregunta' : 'preguntas'}
@@ -121,18 +121,18 @@ export function QuizCard({
           <div className="mt-3 grid grid-cols-2 gap-2.5">
             <button
               onClick={onSolo}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-emerald-200"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-300 bg-emerald-100 px-3 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-emerald-200 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
             >
-              <Play className="h-4 w-4 text-emerald-800" />
+              <Play className="h-4 w-4 text-emerald-800 dark:text-emerald-300" />
               Solitario
             </button>
             <button
               disabled={hostDisabled}
               title={hostDisabled ? 'Cambia la visibilidad a Público para iniciar modo Host' : 'Crear sala Host'}
               onClick={onHost}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-violet-300 bg-violet-200 px-3 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-violet-300 disabled:cursor-not-allowed disabled:opacity-45"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-violet-300 bg-violet-200 px-3 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-violet-300 disabled:cursor-not-allowed disabled:opacity-45 dark:border-violet-500/40 dark:bg-violet-500/25 dark:text-violet-100 dark:hover:bg-violet-500/35"
             >
-              <Radio className="h-4 w-4 text-violet-800" />
+              <Radio className="h-4 w-4 text-violet-800 dark:text-violet-300" />
               Host
             </button>
           </div>

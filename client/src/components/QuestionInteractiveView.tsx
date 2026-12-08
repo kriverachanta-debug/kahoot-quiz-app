@@ -9,12 +9,12 @@ import {
 } from '../lib/soundEffects';
 
 const OPTION_STYLES = [
-  { card: 'bg-rose-100 border-rose-300 hover:bg-rose-200/80', badgeBg: 'bg-rose-300 text-rose-950', badge: '▲' },
-  { card: 'bg-sky-100 border-sky-300 hover:bg-sky-200/80', badgeBg: 'bg-sky-300 text-sky-950', badge: '◆' },
-  { card: 'bg-amber-100 border-amber-300 hover:bg-amber-200/80', badgeBg: 'bg-amber-300 text-amber-950', badge: '●' },
-  { card: 'bg-emerald-100 border-emerald-300 hover:bg-emerald-200/80', badgeBg: 'bg-emerald-300 text-emerald-950', badge: '■' },
-  { card: 'bg-violet-100 border-violet-300 hover:bg-violet-200/80', badgeBg: 'bg-violet-300 text-violet-950', badge: '★' },
-  { card: 'bg-pink-100 border-pink-300 hover:bg-pink-200/80', badgeBg: 'bg-pink-300 text-pink-950', badge: '✦' },
+  { card: 'bg-rose-100 border-rose-300 hover:bg-rose-200/80 dark:bg-rose-500/15 dark:border-rose-500/40 dark:hover:bg-rose-500/25', badgeBg: 'bg-rose-300 text-rose-950', badge: '▲' },
+  { card: 'bg-sky-100 border-sky-300 hover:bg-sky-200/80 dark:bg-sky-500/15 dark:border-sky-500/40 dark:hover:bg-sky-500/25', badgeBg: 'bg-sky-300 text-sky-950', badge: '◆' },
+  { card: 'bg-amber-100 border-amber-300 hover:bg-amber-200/80 dark:bg-amber-500/15 dark:border-amber-500/40 dark:hover:bg-amber-500/25', badgeBg: 'bg-amber-300 text-amber-950', badge: '●' },
+  { card: 'bg-emerald-100 border-emerald-300 hover:bg-emerald-200/80 dark:bg-emerald-500/15 dark:border-emerald-500/40 dark:hover:bg-emerald-500/25', badgeBg: 'bg-emerald-300 text-emerald-950', badge: '■' },
+  { card: 'bg-violet-100 border-violet-300 hover:bg-violet-200/80 dark:bg-violet-500/15 dark:border-violet-500/40 dark:hover:bg-violet-500/25', badgeBg: 'bg-violet-300 text-violet-950', badge: '★' },
+  { card: 'bg-pink-100 border-pink-300 hover:bg-pink-200/80 dark:bg-pink-500/15 dark:border-pink-500/40 dark:hover:bg-pink-500/25', badgeBg: 'bg-pink-300 text-pink-950', badge: '✦' },
 ];
 
 const PAIR_BADGES = [
@@ -210,13 +210,13 @@ export function QuestionInteractiveView({
   return (
     <div className="mx-auto w-full max-w-4xl space-y-6">
       {/* Top progress & timer */}
-      <div className="rounded-2xl border border-violet-200 bg-white/85 p-4 shadow-sm backdrop-blur-sm">
+      <div className="rounded-2xl border border-violet-200 bg-white/85 p-4 shadow-sm backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/85">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="rounded-lg bg-violet-100 px-2.5 py-1 text-xs font-extrabold text-violet-900">
+            <span className="rounded-lg bg-violet-100 px-2.5 py-1 text-xs font-extrabold text-violet-900 dark:bg-violet-500/25 dark:text-violet-100">
               Pregunta {questionIndex + 1} / {totalQuestions}
             </span>
-            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">
+            <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700 dark:bg-slate-800 dark:text-slate-300">
               {typeLabel}
             </span>
           </div>
@@ -224,8 +224,8 @@ export function QuestionInteractiveView({
           <div
             className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-sm font-extrabold ${
               remainingSec <= 5 && !evaluation
-                ? 'animate-pulse bg-rose-200 text-rose-900'
-                : 'bg-sky-100 text-slate-900'
+                ? 'animate-pulse bg-rose-200 text-rose-900 dark:bg-rose-500/25 dark:text-rose-100'
+                : 'bg-sky-100 text-slate-900 dark:bg-sky-500/20 dark:text-sky-100'
             }`}
           >
             <Clock className="h-4 w-4" />
@@ -233,7 +233,7 @@ export function QuestionInteractiveView({
           </div>
         </div>
 
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200">
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
           <div
             className={`h-full transition-all duration-100 ${
               pct > 50 ? 'bg-emerald-400' : pct > 25 ? 'bg-amber-400' : 'bg-rose-500'
@@ -244,15 +244,15 @@ export function QuestionInteractiveView({
       </div>
 
       {/* Question Prompt */}
-      <div className="rounded-3xl border border-violet-200 bg-gradient-to-br from-white via-violet-50/70 to-sky-50/80 p-6 text-center shadow-md sm:p-8">
-        <h2 className="text-2xl font-extrabold leading-snug text-slate-900 sm:text-3xl">
+      <div className="rounded-3xl border border-violet-200 bg-gradient-to-br from-white via-violet-50/70 to-sky-50/80 p-6 text-center shadow-md sm:p-8 dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
+        <h2 className="text-2xl font-extrabold leading-snug text-slate-900 sm:text-3xl dark:text-slate-100">
           {question.prompt}
         </h2>
         {question.imageUrl && (
           <img
             src={question.imageUrl}
             alt={question.prompt}
-            className="mx-auto mt-5 max-h-72 w-auto max-w-full rounded-2xl border border-violet-200 object-contain shadow-sm"
+            className="mx-auto mt-5 max-h-72 w-auto max-w-full rounded-2xl border border-violet-200 object-contain shadow-sm dark:border-slate-600"
           />
         )}
       </div>
@@ -262,19 +262,19 @@ export function QuestionInteractiveView({
         <div
           className={`flex flex-wrap items-center justify-between gap-3 rounded-2xl border p-4 shadow-sm ${
             evaluation.isCorrect
-              ? 'border-emerald-400 bg-emerald-100 text-emerald-950'
+              ? 'border-emerald-400 bg-emerald-100 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100'
               : evaluation.isPartial
-                ? 'border-amber-400 bg-amber-100 text-amber-950'
-                : 'border-rose-400 bg-rose-100 text-rose-950'
+                ? 'border-amber-400 bg-amber-100 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/20 dark:text-amber-100'
+                : 'border-rose-400 bg-rose-100 text-rose-950 dark:border-rose-500/50 dark:bg-rose-500/20 dark:text-rose-100'
           }`}
         >
           <div className="flex items-center gap-3">
             {evaluation.isCorrect ? (
-              <Sparkles className="h-6 w-6 text-emerald-700" />
+              <Sparkles className="h-6 w-6 text-emerald-700 dark:text-emerald-300" />
             ) : evaluation.isPartial ? (
-              <Check className="h-6 w-6 text-amber-700" />
+              <Check className="h-6 w-6 text-amber-700 dark:text-amber-300" />
             ) : (
-              <XCircle className="h-6 w-6 text-rose-700" />
+              <XCircle className="h-6 w-6 text-rose-700 dark:text-rose-300" />
             )}
             <div>
               <p className="text-base font-extrabold">
@@ -293,11 +293,11 @@ export function QuestionInteractiveView({
             </div>
           </div>
 
-          <div className="rounded-xl bg-white/80 px-4 py-2 text-right shadow-sm">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+          <div className="rounded-xl bg-white/80 px-4 py-2 text-right shadow-sm dark:bg-slate-900/70">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Puntos
             </span>
-            <span className="text-xl font-black text-slate-900">+{evaluation.score}</span>
+            <span className="text-xl font-black text-slate-900 dark:text-slate-100">+{evaluation.score}</span>
           </div>
         </div>
       )}
@@ -313,9 +313,9 @@ export function QuestionInteractiveView({
             let stateClass = `${style.card} hover:scale-[1.01]`;
             if (evaluation) {
               if (isRightAnswer) {
-                stateClass = 'bg-emerald-200 border-emerald-500 ring-4 ring-emerald-400/60';
+                stateClass = 'bg-emerald-200 border-emerald-500 ring-4 ring-emerald-400/60 dark:bg-emerald-500/25 dark:border-emerald-400 dark:ring-emerald-500/50';
               } else if (isSelected && !isRightAnswer) {
-                stateClass = 'bg-rose-200 border-rose-500 ring-4 ring-rose-400/60 opacity-85';
+                stateClass = 'bg-rose-200 border-rose-500 ring-4 ring-rose-400/60 opacity-85 dark:bg-rose-500/25 dark:border-rose-400 dark:ring-rose-500/50';
               } else {
                 stateClass = `${style.card} opacity-50`;
               }
@@ -326,16 +326,16 @@ export function QuestionInteractiveView({
                 key={opt.id}
                 disabled={locked}
                 onClick={() => handleSingleClick(opt.id)}
-                className={`group flex items-center gap-4 rounded-2xl border p-5 text-left text-slate-900 shadow-sm transition disabled:cursor-not-allowed ${stateClass}`}
+                className={`group flex items-center gap-4 rounded-2xl border p-5 text-left text-slate-900 shadow-sm transition disabled:cursor-not-allowed dark:text-slate-100 ${stateClass}`}
               >
                 <span
                   className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-lg font-black ${style.badgeBg}`}
                 >
                   {style.badge}
                 </span>
-                <span className="flex-1 text-lg font-bold text-slate-900">{opt.text}</span>
+                <span className="flex-1 text-lg font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
                 {evaluation && isRightAnswer && (
-                  <Check className="h-6 w-6 shrink-0 text-emerald-800" />
+                  <Check className="h-6 w-6 shrink-0 text-emerald-800 dark:text-emerald-300" />
                 )}
               </button>
             );
@@ -357,9 +357,9 @@ export function QuestionInteractiveView({
 
               if (evaluation) {
                 if (isRightAnswer) {
-                  stateClass = 'bg-emerald-200 border-emerald-500 ring-4 ring-emerald-400/60';
+                  stateClass = 'bg-emerald-200 border-emerald-500 ring-4 ring-emerald-400/60 dark:bg-emerald-500/25 dark:border-emerald-400 dark:ring-emerald-500/50';
                 } else if (isSelected) {
-                  stateClass = 'bg-rose-200 border-rose-500 ring-4 ring-rose-400/60 opacity-85';
+                  stateClass = 'bg-rose-200 border-rose-500 ring-4 ring-rose-400/60 opacity-85 dark:bg-rose-500/25 dark:border-rose-400 dark:ring-rose-500/50';
                 } else {
                   stateClass = `${style.card} opacity-50`;
                 }
@@ -370,18 +370,18 @@ export function QuestionInteractiveView({
                   key={opt.id}
                   disabled={locked}
                   onClick={() => handleMultiToggle(opt.id)}
-                  className={`flex items-center gap-4 rounded-2xl border p-5 text-left text-slate-900 shadow-sm transition disabled:cursor-not-allowed ${stateClass}`}
+                  className={`flex items-center gap-4 rounded-2xl border p-5 text-left text-slate-900 shadow-sm transition disabled:cursor-not-allowed dark:text-slate-100 ${stateClass}`}
                 >
                   <span
                     className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 ${
                       isSelected
-                        ? 'border-violet-700 bg-violet-600 text-white'
-                        : 'border-slate-500/60 bg-white/70'
+                        ? 'border-violet-700 bg-violet-600 text-white dark:border-violet-400'
+                        : 'border-slate-500/60 bg-white/70 dark:border-slate-400/60 dark:bg-slate-900/50'
                     }`}
                   >
                     {isSelected && <Check className="h-4 w-4 stroke-[3]" />}
                   </span>
-                  <span className="flex-1 text-lg font-bold text-slate-900">{opt.text}</span>
+                  <span className="flex-1 text-lg font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
                   {evaluation && isRightAnswer && (
                     <span className="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">
                       Correcta
@@ -397,7 +397,7 @@ export function QuestionInteractiveView({
               <button
                 disabled={locked || selectedIds.length === 0}
                 onClick={handleMultiSubmit}
-                className="rounded-2xl border border-violet-300 bg-violet-200 px-7 py-3.5 text-base font-extrabold text-slate-900 shadow-sm transition hover:bg-violet-300 disabled:cursor-not-allowed disabled:opacity-45"
+                className="rounded-2xl border border-violet-300 bg-violet-200 px-7 py-3.5 text-base font-extrabold text-slate-900 shadow-sm transition hover:bg-violet-300 disabled:cursor-not-allowed disabled:opacity-45 dark:border-violet-500/40 dark:bg-violet-500/25 dark:text-violet-100 dark:hover:bg-violet-500/35"
               >
                 Confirmar selección ({selectedIds.length})
               </button>
@@ -409,8 +409,8 @@ export function QuestionInteractiveView({
       {question.type === 'MATCHING' && (
         <div className="space-y-4">
           {!evaluation && (
-            <p className="text-center text-sm font-medium text-slate-700">
-              <Link2 className="mr-1.5 inline h-4 w-4 text-violet-700" />
+            <p className="text-center text-sm font-medium text-slate-700 dark:text-slate-300">
+              <Link2 className="mr-1.5 inline h-4 w-4 text-violet-700 dark:text-violet-400" />
               Haz clic en un elemento de la <strong>izquierda</strong> y luego en su pareja de la{' '}
               <strong>derecha</strong>.
             </p>
@@ -419,7 +419,7 @@ export function QuestionInteractiveView({
           <div className="grid gap-4 md:grid-cols-2">
             {/* Left Column */}
             <div className="space-y-2.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Columna A</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Columna A</p>
               {question.options.map((opt, idx) => {
                 const isActive = activeLeftId === opt.id;
                 const pairedRight = matchesMap[opt.id];
@@ -431,10 +431,10 @@ export function QuestionInteractiveView({
                     onClick={() => handleLeftClick(opt.id)}
                     className={`flex cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 transition ${
                       isActive
-                        ? 'border-violet-500 bg-violet-100 ring-2 ring-violet-400'
+                        ? 'border-violet-500 bg-violet-100 ring-2 ring-violet-400 dark:border-violet-400 dark:bg-violet-500/25 dark:ring-violet-500/50'
                         : pairedRight
-                          ? 'border-sky-300 bg-sky-50'
-                          : 'border-slate-200 bg-white/90 hover:border-violet-300'
+                          ? 'border-sky-300 bg-sky-50 dark:border-sky-500/40 dark:bg-sky-500/15'
+                          : 'border-slate-200 bg-white/90 hover:border-violet-300 dark:border-slate-700 dark:bg-slate-800/60 dark:hover:border-violet-500/60'
                     } ${locked ? 'cursor-not-allowed opacity-90' : ''}`}
                   >
                     <div className="flex items-center gap-3">
@@ -443,12 +443,12 @@ export function QuestionInteractiveView({
                       >
                         {idx + 1}
                       </span>
-                      <span className="font-bold text-slate-900">{opt.text}</span>
+                      <span className="font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
                     </div>
 
                     {pairedRight && (
                       <div className="flex items-center gap-2">
-                        <span className="rounded-lg bg-violet-100 px-2.5 py-1 text-xs font-bold text-slate-800">
+                        <span className="rounded-lg bg-violet-100 px-2.5 py-1 text-xs font-bold text-slate-800 dark:bg-violet-500/25 dark:text-violet-100">
                           → {pairedRight}
                         </span>
                         {!locked && (
@@ -458,7 +458,7 @@ export function QuestionInteractiveView({
                               e.stopPropagation();
                               handleClearPair(opt.id);
                             }}
-                            className="rounded-md px-1.5 py-0.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
+                            className="rounded-md px-1.5 py-0.5 text-xs font-bold text-rose-700 hover:bg-rose-100 dark:text-rose-300 dark:hover:bg-rose-500/20"
                           >
                             ✕
                           </button>
@@ -472,7 +472,7 @@ export function QuestionInteractiveView({
 
             {/* Right Column */}
             <div className="space-y-2.5">
-              <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Columna B</p>
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">Columna B</p>
               {(question.rightOptions ?? []).map((rightText) => {
                 const pairedLeftEntry = Object.entries(matchesMap).find(
                   ([, val]) => val === rightText
@@ -482,7 +482,7 @@ export function QuestionInteractiveView({
                 const badgeClass =
                   leftIdx >= 0
                     ? PAIR_BADGES[leftIdx % PAIR_BADGES.length]
-                    : 'bg-slate-200 text-slate-600';
+                    : 'bg-slate-200 text-slate-600 dark:bg-slate-700 dark:text-slate-300';
 
                 return (
                   <button
@@ -492,13 +492,13 @@ export function QuestionInteractiveView({
                     onClick={() => handleRightClick(rightText)}
                     className={`flex w-full items-center justify-between gap-3 rounded-2xl border p-4 text-left transition disabled:cursor-not-allowed ${
                       pairedLeftId
-                        ? 'border-sky-300 bg-sky-50'
+                        ? 'border-sky-300 bg-sky-50 dark:border-sky-500/40 dark:bg-sky-500/15'
                         : activeLeftId
-                          ? 'border-emerald-400 bg-emerald-50 hover:bg-emerald-100'
-                          : 'border-slate-200 bg-white/90'
+                          ? 'border-emerald-400 bg-emerald-50 hover:bg-emerald-100 dark:border-emerald-500/50 dark:bg-emerald-500/15 dark:hover:bg-emerald-500/25'
+                          : 'border-slate-200 bg-white/90 dark:border-slate-700 dark:bg-slate-800/60'
                     }`}
                   >
-                    <span className="font-bold text-slate-900">{rightText}</span>
+                    <span className="font-bold text-slate-900 dark:text-slate-100">{rightText}</span>
                     <span
                       className={`flex h-7 min-w-7 items-center justify-center rounded-lg px-2 text-xs font-black ${badgeClass}`}
                     >
@@ -511,8 +511,8 @@ export function QuestionInteractiveView({
           </div>
 
           {evaluation && evaluation.correctPairs.length > 0 && (
-            <div className="rounded-2xl border border-slate-200 bg-white/90 p-4">
-              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-emerald-800">
+            <div className="rounded-2xl border border-slate-200 bg-white/90 p-4 dark:border-slate-700 dark:bg-slate-800/60">
+              <p className="mb-2 text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300">
                 Parejas correctas:
               </p>
               <div className="grid gap-2 sm:grid-cols-2">
@@ -523,7 +523,9 @@ export function QuestionInteractiveView({
                     <div
                       key={cp.optionId}
                       className={`flex items-center justify-between rounded-xl px-3 py-2 text-sm font-semibold ${
-                        hit ? 'bg-emerald-100 text-emerald-950' : 'bg-rose-100 text-rose-950'
+                        hit
+                          ? 'bg-emerald-100 text-emerald-950 dark:bg-emerald-500/20 dark:text-emerald-100'
+                          : 'bg-rose-100 text-rose-950 dark:bg-rose-500/20 dark:text-rose-100'
                       }`}
                     >
                       <span>
@@ -542,7 +544,7 @@ export function QuestionInteractiveView({
               <button
                 disabled={locked || Object.keys(matchesMap).length === 0}
                 onClick={handleMatchingSubmit}
-                className="rounded-2xl border border-violet-300 bg-violet-200 px-7 py-3.5 text-base font-extrabold text-slate-900 shadow-sm transition hover:bg-violet-300 disabled:cursor-not-allowed disabled:opacity-45"
+                className="rounded-2xl border border-violet-300 bg-violet-200 px-7 py-3.5 text-base font-extrabold text-slate-900 shadow-sm transition hover:bg-violet-300 disabled:cursor-not-allowed disabled:opacity-45 dark:border-violet-500/40 dark:bg-violet-500/25 dark:text-violet-100 dark:hover:bg-violet-500/35"
               >
                 Confirmar enlaces ({Object.keys(matchesMap).length}/{question.options.length})
               </button>

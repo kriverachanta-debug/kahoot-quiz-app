@@ -235,20 +235,20 @@ export function JoinGamePage() {
   if (phase === 'JOIN_FORM') {
     return (
       <div className="mx-auto max-w-md px-4 py-12">
-        <div className="rounded-3xl border border-violet-200 bg-white/90 p-7 shadow-xl shadow-violet-200/40">
+        <div className="rounded-3xl border border-violet-200 bg-white/90 p-7 shadow-xl shadow-violet-200/40 dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-black/40">
           <div className="mb-6 text-center">
-            <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-200 text-emerald-900">
+            <span className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-200 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">
               <Gamepad2 className="h-8 w-8" />
             </span>
-            <h1 className="text-2xl font-black text-slate-900">Unirse a partida</h1>
-            <p className="mt-1 text-sm text-slate-600">
+            <h1 className="text-2xl font-black text-slate-900 dark:text-slate-100">Unirse a partida</h1>
+            <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
               Introduce el código que te dio el Host para entrar al lobby en tiempo real.
             </p>
           </div>
 
           <form onSubmit={handleJoin} className="space-y-4">
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Código de partida
               </label>
               <input
@@ -258,12 +258,12 @@ export function JoinGamePage() {
                 onChange={(e) => setCodeInput(e.target.value.toUpperCase())}
                 placeholder="Ej. 482910"
                 maxLength={8}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-center text-2xl font-black tracking-[0.25em] text-slate-900 placeholder:text-base placeholder:tracking-normal placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3.5 text-center text-2xl font-black tracking-[0.25em] text-slate-900 placeholder:text-base placeholder:tracking-normal placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-emerald-500"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Tu apodo en la sala
               </label>
               <input
@@ -274,12 +274,12 @@ export function JoinGamePage() {
                 value={nicknameInput}
                 onChange={(e) => setNicknameInput(e.target.value)}
                 placeholder="Ej. JugadorPro"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold text-slate-900 placeholder:text-slate-400 focus:border-emerald-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-emerald-500"
               />
             </div>
 
             {error && (
-              <div className="rounded-xl border border-rose-300 bg-rose-100 p-3 text-xs font-semibold text-rose-900">
+              <div className="rounded-xl border border-rose-300 bg-rose-100 p-3 text-xs font-semibold text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200">
                 {error}
               </div>
             )}
@@ -287,14 +287,14 @@ export function JoinGamePage() {
             <button
               type="submit"
               disabled={joining}
-              className="w-full rounded-2xl border border-emerald-400 bg-emerald-200 py-3.5 text-base font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50"
+              className="w-full rounded-2xl border border-emerald-400 bg-emerald-200 py-3.5 text-base font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
             >
               {joining ? 'Conectando...' : 'Entrar al Lobby'}
             </button>
           </form>
 
           <div className="mt-5 text-center">
-            <Link to="/" className="text-xs font-semibold text-slate-600 hover:text-slate-900">
+            <Link to="/" className="text-xs font-semibold text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white">
               ← Volver al menú principal
             </Link>
           </div>
@@ -306,19 +306,19 @@ export function JoinGamePage() {
   if (phase === 'LOBBY') {
     return (
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-        <div className="rounded-3xl border border-violet-200 bg-white/90 p-7 text-center shadow-xl">
-          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-emerald-900">
+        <div className="rounded-3xl border border-violet-200 bg-white/90 p-7 text-center shadow-xl dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-black/40">
+          <span className="inline-flex items-center gap-2 rounded-full bg-emerald-100 px-3.5 py-1 text-xs font-extrabold uppercase tracking-wider text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200">
             <Hourglass className="h-3.5 w-3.5 animate-spin" /> Sala de espera en tiempo real
           </span>
-          <h1 className="mt-3 text-3xl font-black text-slate-900">{quizTitle}</h1>
-          <p className="mt-1 text-sm text-slate-700">
-            Conectado como <strong className="text-violet-800">{myNickname}</strong> · Código:{' '}
-            <span className="font-mono font-black text-slate-900">{roomCode}</span>
+          <h1 className="mt-3 text-3xl font-black text-slate-900 dark:text-slate-100">{quizTitle}</h1>
+          <p className="mt-1 text-sm text-slate-700 dark:text-slate-300">
+            Conectado como <strong className="text-violet-800 dark:text-violet-300">{myNickname}</strong> · Código:{' '}
+            <span className="font-mono font-black text-slate-900 dark:text-slate-100">{roomCode}</span>
           </p>
 
-          <div className="mt-6 rounded-2xl border border-violet-200 bg-violet-50/70 p-5">
-            <div className="mb-3 flex items-center justify-center gap-2 text-sm font-bold text-slate-700">
-              <Users className="h-4 w-4 text-violet-700" />
+          <div className="mt-6 rounded-2xl border border-violet-200 bg-violet-50/70 p-5 dark:border-slate-700 dark:bg-slate-800/60">
+            <div className="mb-3 flex items-center justify-center gap-2 text-sm font-bold text-slate-700 dark:text-slate-300">
+              <Users className="h-4 w-4 text-violet-700 dark:text-violet-400" />
               Participantes conectados ({lobbyPlayers.length})
             </div>
             <div className="flex flex-wrap justify-center gap-2.5">
@@ -327,8 +327,8 @@ export function JoinGamePage() {
                   key={p.playerId}
                   className={`rounded-xl border px-3.5 py-2 text-sm font-bold ${
                     p.playerId === playerId
-                      ? 'border-violet-400 bg-violet-200 text-slate-900 shadow-sm'
-                      : 'border-slate-200 bg-white text-slate-800'
+                      ? 'border-violet-400 bg-violet-200 text-slate-900 shadow-sm dark:border-violet-500/60 dark:bg-violet-500/25 dark:text-violet-100'
+                      : 'border-slate-200 bg-white text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200'
                   }`}
                 >
                   {p.nickname}
@@ -337,7 +337,7 @@ export function JoinGamePage() {
             </div>
           </div>
 
-          <p className="mt-6 text-sm font-semibold text-slate-600">
+          <p className="mt-6 text-sm font-semibold text-slate-600 dark:text-slate-400">
             Esperando a que el <strong>Host</strong> pulse iniciar cuestionario...
           </p>
         </div>
@@ -348,18 +348,18 @@ export function JoinGamePage() {
   if (phase === 'QUESTION' && question) {
     return (
       <div className="mx-auto max-w-4xl space-y-5 px-4 py-8">
-        <div className="flex items-center justify-between rounded-2xl border border-violet-200 bg-white/85 px-4 py-2.5 shadow-sm">
-          <div className="text-sm font-bold text-slate-900">
-            {myNickname} <span className="text-xs text-slate-600">· Sala {roomCode}</span>
+        <div className="flex items-center justify-between rounded-2xl border border-violet-200 bg-white/85 px-4 py-2.5 shadow-sm dark:border-slate-700 dark:bg-slate-900/85">
+          <div className="text-sm font-bold text-slate-900 dark:text-slate-100">
+            {myNickname} <span className="text-xs text-slate-600 dark:text-slate-400">· Sala {roomCode}</span>
           </div>
           <div className="text-right">
             <AnimatedScore
               from={prevScore}
               to={myScore}
               durationMs={700}
-              className="text-lg font-black text-amber-700"
+              className="text-lg font-black text-amber-700 dark:text-amber-400"
             />
-            <span className="ml-1 text-xs font-bold text-slate-600">pts</span>
+            <span className="ml-1 text-xs font-bold text-slate-600 dark:text-slate-400">pts</span>
           </div>
         </div>
 
@@ -374,7 +374,7 @@ export function JoinGamePage() {
         />
 
         {evaluation && (
-          <p className="text-center text-sm font-semibold text-slate-600">
+          <p className="text-center text-sm font-semibold text-slate-600 dark:text-slate-400">
             Esperando al resto de jugadores o fin del temporizador...
           </p>
         )}

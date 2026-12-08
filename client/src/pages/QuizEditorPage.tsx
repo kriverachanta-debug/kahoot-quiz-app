@@ -224,7 +224,7 @@ export function QuizEditorPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-4xl px-4 py-12 text-center font-medium text-slate-600">
+      <div className="mx-auto max-w-4xl px-4 py-12 text-center font-medium text-slate-600 dark:text-slate-400">
         Cargando cuestionario...
       </div>
     );
@@ -234,29 +234,29 @@ export function QuizEditorPage() {
     <div className="mx-auto max-w-4xl px-4 py-8">
       <form onSubmit={handleSave} className="space-y-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <h1 className="text-3xl font-black text-slate-900">
+          <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100">
             {isEditing ? 'Editar cuestionario' : 'Crear nuevo cuestionario'}
           </h1>
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-200 px-6 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-200 px-6 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
           >
-            <Save className="h-4 w-4 text-emerald-900" />
+            <Save className="h-4 w-4 text-emerald-900 dark:text-emerald-300" />
             {saving ? 'Guardando...' : 'Guardar cuestionario'}
           </button>
         </div>
 
         {error && (
-          <div className="rounded-2xl border border-rose-300 bg-rose-100 p-4 text-sm font-semibold text-rose-900">
+          <div className="rounded-2xl border border-rose-300 bg-rose-100 p-4 text-sm font-semibold text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200">
             {error}
           </div>
         )}
 
         {/* Quiz Metadata */}
-        <section className="space-y-4 rounded-3xl border border-violet-200 bg-white/90 p-6 shadow-sm">
+        <section className="space-y-4 rounded-3xl border border-violet-200 bg-white/90 p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900/90">
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Título del cuestionario
             </label>
             <input
@@ -266,12 +266,12 @@ export function QuizEditorPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Ej. Cultura General y Ciencia"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-bold text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-base font-bold text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+            <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
               Descripción
             </label>
             <textarea
@@ -279,7 +279,7 @@ export function QuizEditorPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe brevemente de qué trata tu cuestionario..."
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500"
             />
           </div>
 
@@ -293,7 +293,7 @@ export function QuizEditorPage() {
             />
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Etiquetas
               </label>
               <input
@@ -301,9 +301,9 @@ export function QuizEditorPage() {
                 value={tagsInput}
                 onChange={(e) => setTagsInput(e.target.value)}
                 placeholder="Ej. ciencia, historia, cultura"
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500"
               />
-              <p className="mt-1.5 text-[11px] text-slate-500">
+              <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
                 Separa las etiquetas con comas (máximo 8).
               </p>
             </div>
@@ -311,7 +311,7 @@ export function QuizEditorPage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Visibilidad
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -320,8 +320,8 @@ export function QuizEditorPage() {
                   onClick={() => setVisibility('PUBLIC')}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
                     visibility === 'PUBLIC'
-                      ? 'border-emerald-400 bg-emerald-100 text-emerald-950'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                      ? 'border-emerald-400 bg-emerald-100 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   <Globe className="h-4 w-4" /> Público
@@ -331,8 +331,8 @@ export function QuizEditorPage() {
                   onClick={() => setVisibility('PRIVATE')}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
                     visibility === 'PRIVATE'
-                      ? 'border-amber-400 bg-amber-100 text-amber-950'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                      ? 'border-amber-400 bg-amber-100 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/20 dark:text-amber-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   <Lock className="h-4 w-4" /> Privado
@@ -341,7 +341,7 @@ export function QuizEditorPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600">
+              <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                 Orden de preguntas al jugar
               </label>
               <div className="grid grid-cols-2 gap-2">
@@ -350,8 +350,8 @@ export function QuizEditorPage() {
                   onClick={() => setQuestionOrder('SEQUENTIAL')}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
                     questionOrder === 'SEQUENTIAL'
-                      ? 'border-violet-400 bg-violet-100 text-slate-900'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900 dark:border-violet-500/60 dark:bg-violet-500/25 dark:text-violet-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   <ListOrdered className="h-4 w-4" /> Por creación
@@ -361,8 +361,8 @@ export function QuizEditorPage() {
                   onClick={() => setQuestionOrder('RANDOM')}
                   className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
                     questionOrder === 'RANDOM'
-                      ? 'border-violet-400 bg-violet-100 text-slate-900'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900 dark:border-violet-500/60 dark:bg-violet-500/25 dark:text-violet-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   <Shuffle className="h-4 w-4" /> Aleatorio
@@ -375,13 +375,13 @@ export function QuizEditorPage() {
         {/* Questions Builder */}
         <section className="space-y-5">
           <div className="flex items-center justify-between">
-            <h2 className="text-xl font-black text-slate-900">
+            <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">
               Preguntas ({questions.length})
             </h2>
             <button
               type="button"
               onClick={() => setQuestions((prev) => [...prev, createEmptyQuestion()])}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300 bg-violet-100 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-violet-200"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-violet-300 bg-violet-100 px-4 py-2 text-sm font-bold text-slate-900 transition hover:bg-violet-200 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
             >
               <Plus className="h-4 w-4" /> Añadir pregunta
             </button>
@@ -390,10 +390,10 @@ export function QuizEditorPage() {
           {questions.map((q, qIdx) => (
             <div
               key={qIdx}
-              className="space-y-4 rounded-3xl border border-violet-200 bg-white/90 p-6 shadow-sm"
+              className="space-y-4 rounded-3xl border border-violet-200 bg-white/90 p-6 shadow-sm dark:border-slate-700 dark:bg-slate-900/90"
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <span className="rounded-lg bg-sky-100 px-3 py-1 text-xs font-black text-sky-950">
+                <span className="rounded-lg bg-sky-100 px-3 py-1 text-xs font-black text-sky-950 dark:bg-sky-500/20 dark:text-sky-100">
                   Pregunta #{qIdx + 1}
                 </span>
 
@@ -403,7 +403,7 @@ export function QuizEditorPage() {
                     onChange={(e) =>
                       updateQuestion(qIdx, { timeLimitSec: Number(e.target.value) })
                     }
-                    className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900"
+                    className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
                   >
                     {[10, 15, 20, 30, 45, 60, 90].map((sec) => (
                       <option key={sec} value={sec}>
@@ -418,7 +418,7 @@ export function QuizEditorPage() {
                       onClick={() =>
                         setQuestions((prev) => prev.filter((_, i) => i !== qIdx))
                       }
-                      className="inline-flex items-center gap-1 rounded-xl border border-rose-300 bg-rose-100 px-2.5 py-1.5 text-xs font-bold text-rose-900 hover:bg-rose-200"
+                      className="inline-flex items-center gap-1 rounded-xl border border-rose-300 bg-rose-100 px-2.5 py-1.5 text-xs font-bold text-rose-900 hover:bg-rose-200 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200 dark:hover:bg-rose-500/25"
                     >
                       <Trash2 className="h-3.5 w-3.5" /> Quitar
                     </button>
@@ -433,8 +433,8 @@ export function QuizEditorPage() {
                   onClick={() => changeQuestionType(qIdx, 'SINGLE_CHOICE')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                     q.type === 'SINGLE_CHOICE'
-                      ? 'border-violet-400 bg-violet-100 text-slate-900'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900 dark:border-violet-500/60 dark:bg-violet-500/25 dark:text-violet-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   <CircleDot className="h-4 w-4" /> Marca opción correcta
@@ -444,8 +444,8 @@ export function QuizEditorPage() {
                   onClick={() => changeQuestionType(qIdx, 'MULTIPLE_CHOICE')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                     q.type === 'MULTIPLE_CHOICE'
-                      ? 'border-violet-400 bg-violet-100 text-slate-900'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900 dark:border-violet-500/60 dark:bg-violet-500/25 dark:text-violet-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   <CheckSquare className="h-4 w-4" /> Opción múltiple
@@ -455,8 +455,8 @@ export function QuizEditorPage() {
                   onClick={() => changeQuestionType(qIdx, 'MATCHING')}
                   className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-bold transition ${
                     q.type === 'MATCHING'
-                      ? 'border-violet-400 bg-violet-100 text-slate-900'
-                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
+                      ? 'border-violet-400 bg-violet-100 text-slate-900 dark:border-violet-500/60 dark:bg-violet-500/25 dark:text-violet-100'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
                   }`}
                 >
                   <Link2 className="h-4 w-4" /> Enlazar respuestas
@@ -469,7 +469,7 @@ export function QuizEditorPage() {
                 value={q.prompt}
                 onChange={(e) => updateQuestion(qIdx, { prompt: e.target.value })}
                 placeholder="Escribe el enunciado de la pregunta..."
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-semibold text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500"
               />
 
               <ImageUploadField
@@ -483,7 +483,7 @@ export function QuizEditorPage() {
               {/* Options or Matching Pairs */}
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600">
+                  <span className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                     {q.type === 'MATCHING'
                       ? 'Pares a enlazar (Izquierda ↔ Derecha)'
                       : q.type === 'SINGLE_CHOICE'
@@ -494,7 +494,7 @@ export function QuizEditorPage() {
                     <button
                       type="button"
                       onClick={() => addOption(qIdx)}
-                      className="text-xs font-bold text-emerald-700 hover:underline"
+                      className="text-xs font-bold text-emerald-700 hover:underline dark:text-emerald-400"
                     >
                       + Añadir opción
                     </button>
@@ -514,8 +514,8 @@ export function QuizEditorPage() {
                           }
                           className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border font-bold transition ${
                             opt.isCorrect
-                              ? 'border-emerald-400 bg-emerald-200 text-emerald-950'
-                              : 'border-slate-300 bg-slate-50 text-slate-500 hover:text-slate-800'
+                              ? 'border-emerald-400 bg-emerald-200 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-500/25 dark:text-emerald-100'
+                              : 'border-slate-300 bg-slate-50 text-slate-500 hover:text-slate-800 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
                           }`}
                           title={opt.isCorrect ? 'Respuesta correcta' : 'Marcar como correcta'}
                         >
@@ -527,7 +527,7 @@ export function QuizEditorPage() {
                           value={opt.text}
                           onChange={(e) => updateOption(qIdx, oIdx, { text: e.target.value })}
                           placeholder={`Opción ${oIdx + 1}`}
-                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500"
                         />
                       </>
                     ) : (
@@ -538,9 +538,9 @@ export function QuizEditorPage() {
                           value={opt.text}
                           onChange={(e) => updateOption(qIdx, oIdx, { text: e.target.value })}
                           placeholder={`Elemento A${oIdx + 1}`}
-                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500"
                         />
-                        <span className="font-bold text-slate-500">↔</span>
+                        <span className="font-bold text-slate-500 dark:text-slate-400">↔</span>
                         <input
                           type="text"
                           required
@@ -549,7 +549,7 @@ export function QuizEditorPage() {
                             updateOption(qIdx, oIdx, { matchPairText: e.target.value })
                           }
                           placeholder={`Pareja B${oIdx + 1}`}
-                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none"
+                          className="flex-1 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500"
                         />
                       </>
                     )}
@@ -558,7 +558,7 @@ export function QuizEditorPage() {
                       <button
                         type="button"
                         onClick={() => removeOption(qIdx, oIdx)}
-                        className="rounded-xl p-2 text-slate-500 hover:bg-rose-100 hover:text-rose-800"
+                        className="rounded-xl p-2 text-slate-500 hover:bg-rose-100 hover:text-rose-800 dark:text-slate-400 dark:hover:bg-rose-500/20 dark:hover:text-rose-300"
                       >
                         <Trash2 className="h-4 w-4" />
                       </button>
@@ -574,9 +574,9 @@ export function QuizEditorPage() {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-200 px-8 py-3.5 text-base font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-200 px-8 py-3.5 text-base font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
           >
-            <Save className="h-5 w-5 text-emerald-900" />
+            <Save className="h-5 w-5 text-emerald-900 dark:text-emerald-300" />
             {saving ? 'Guardando...' : 'Guardar cuestionario'}
           </button>
         </div>
