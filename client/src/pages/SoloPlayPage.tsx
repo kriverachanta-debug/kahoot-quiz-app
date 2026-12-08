@@ -148,7 +148,7 @@ export function SoloPlayPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-16 text-center font-medium text-slate-600">
+      <div className="mx-auto max-w-3xl px-4 py-16 text-center font-medium text-slate-600 dark:text-slate-400">
         Preparando partida en solitario...
       </div>
     );
@@ -157,12 +157,12 @@ export function SoloPlayPage() {
   if (error) {
     return (
       <div className="mx-auto max-w-xl space-y-4 px-4 py-12 text-center">
-        <div className="rounded-2xl border border-rose-300 bg-rose-100 p-5 text-sm font-semibold text-rose-900">
+        <div className="rounded-2xl border border-rose-300 bg-rose-100 p-5 text-sm font-semibold text-rose-900 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200">
           {error}
         </div>
         <Link
           to="/"
-          className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 py-2 text-sm font-bold text-slate-900"
+          className="inline-flex items-center gap-2 rounded-xl border border-violet-200 bg-white px-4 py-2 text-sm font-bold text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
         >
           <Home className="h-4 w-4" /> Volver al inicio
         </Link>
@@ -173,27 +173,27 @@ export function SoloPlayPage() {
   if (summary) {
     return (
       <div className="mx-auto max-w-3xl space-y-6 px-4 py-10">
-        <div className="rounded-3xl border border-violet-200 bg-gradient-to-b from-amber-50 via-white to-rose-50 p-8 text-center shadow-xl">
-          <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-200 text-amber-900">
+        <div className="rounded-3xl border border-violet-200 bg-gradient-to-b from-amber-50 via-white to-rose-50 p-8 text-center shadow-xl dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-slate-900 dark:shadow-black/40">
+          <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-200 text-amber-900 dark:bg-amber-500/25 dark:text-amber-200">
             <Trophy className="h-9 w-9" />
           </div>
-          <h1 className="text-3xl font-black text-slate-900">{summary.quizTitle}</h1>
-          <p className="mt-1 text-sm font-medium text-slate-600">Resultado en modo Solitario</p>
+          <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100">{summary.quizTitle}</h1>
+          <p className="mt-1 text-sm font-medium text-slate-600 dark:text-slate-400">Resultado en modo Solitario</p>
 
-          <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-violet-200 bg-white/80 p-5">
+          <div className="mt-6 grid grid-cols-2 gap-4 rounded-2xl border border-violet-200 bg-white/80 p-5 dark:border-slate-700 dark:bg-slate-800/70">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Puntaje Total
               </span>
-              <p className="mt-1 text-3xl font-black text-amber-700">
+              <p className="mt-1 text-3xl font-black text-amber-700 dark:text-amber-400">
                 <AnimatedScore from={0} to={summary.totalScore} durationMs={1200} /> pts
               </p>
             </div>
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
+              <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 Aciertos exactos
               </span>
-              <p className="mt-1 text-3xl font-black text-emerald-700">
+              <p className="mt-1 text-3xl font-black text-emerald-700 dark:text-emerald-400">
                 {summary.correctCount} / {summary.totalQuestions}
               </p>
             </div>
@@ -203,21 +203,21 @@ export function SoloPlayPage() {
             {summary.breakdown.map((item, idx) => (
               <div
                 key={item.questionId}
-                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/90 px-4 py-3 text-sm"
+                className="flex items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white/90 px-4 py-3 text-sm dark:border-slate-700 dark:bg-slate-800/70"
               >
                 <div className="flex items-center gap-3">
                   {item.isCorrect ? (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600" />
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
                   ) : item.isPartial ? (
-                    <CheckCircle2 className="h-5 w-5 shrink-0 text-amber-600" />
+                    <CheckCircle2 className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400" />
                   ) : (
-                    <XCircle className="h-5 w-5 shrink-0 text-rose-600" />
+                    <XCircle className="h-5 w-5 shrink-0 text-rose-600 dark:text-rose-400" />
                   )}
                   <div>
-                    <p className="font-bold text-slate-900">
+                    <p className="font-bold text-slate-900 dark:text-slate-100">
                       {idx + 1}. {item.prompt}
                     </p>
-                    <p className="text-xs font-medium text-slate-600">
+                    <p className="text-xs font-medium text-slate-600 dark:text-slate-400">
                       {item.timedOut
                         ? 'Tiempo agotado (equivocada)'
                         : item.isCorrect
@@ -228,7 +228,7 @@ export function SoloPlayPage() {
                     </p>
                   </div>
                 </div>
-                <span className="font-black text-slate-900">+{item.score} pts</span>
+                <span className="font-black text-slate-900 dark:text-slate-100">+{item.score} pts</span>
               </div>
             ))}
           </div>
@@ -236,13 +236,13 @@ export function SoloPlayPage() {
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <button
               onClick={startSolo}
-              className="inline-flex items-center gap-2 rounded-2xl border border-violet-300 bg-violet-200 px-5 py-3 text-sm font-extrabold text-slate-900 transition hover:bg-violet-300"
+              className="inline-flex items-center gap-2 rounded-2xl border border-violet-300 bg-violet-200 px-5 py-3 text-sm font-extrabold text-slate-900 transition hover:bg-violet-300 dark:border-violet-500/40 dark:bg-violet-500/25 dark:text-violet-100 dark:hover:bg-violet-500/35"
             >
               <RotateCcw className="h-4 w-4" /> Jugar de nuevo
             </button>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 transition hover:bg-slate-100"
+              className="inline-flex items-center gap-2 rounded-2xl border border-slate-300 bg-white px-5 py-3 text-sm font-extrabold text-slate-900 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
             >
               <Home className="h-4 w-4" /> Menú principal
             </Link>
@@ -256,10 +256,10 @@ export function SoloPlayPage() {
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">
+          <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
             Modo Solitario
           </span>
-          <h1 className="text-xl font-black text-slate-900">{quizTitle}</h1>
+          <h1 className="text-xl font-black text-slate-900 dark:text-slate-100">{quizTitle}</h1>
         </div>
 
         <div className="flex items-center gap-3">
@@ -267,24 +267,24 @@ export function SoloPlayPage() {
             <button
               disabled={advancing}
               onClick={handleNext}
-              className="inline-flex items-center gap-2 rounded-2xl border border-violet-300 bg-violet-200 px-5 py-2.5 text-sm font-black text-slate-900 shadow-sm transition hover:bg-violet-300 disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-2xl border border-violet-300 bg-violet-200 px-5 py-2.5 text-sm font-black text-slate-900 shadow-sm transition hover:bg-violet-300 disabled:opacity-50 dark:border-violet-500/40 dark:bg-violet-500/25 dark:text-violet-100 dark:hover:bg-violet-500/35"
             >
               {isLastQuestion ? 'Ver resumen final' : 'Siguiente pregunta'}
               <ArrowRight className="h-4 w-4" />
             </button>
           )}
 
-          <div className="rounded-2xl border border-violet-200 bg-white/85 px-4 py-2 text-right shadow-sm">
-            <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">
+          <div className="rounded-2xl border border-violet-200 bg-white/85 px-4 py-2 text-right shadow-sm dark:border-slate-700 dark:bg-slate-900/85">
+            <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               Puntaje acumulado
             </span>
             <AnimatedScore
               from={prevScore}
               to={totalScore}
               durationMs={800}
-              className="text-xl font-black text-amber-700"
+              className="text-xl font-black text-amber-700 dark:text-amber-400"
             />
-            <span className="ml-1 text-xs font-bold text-slate-600">pts</span>
+            <span className="ml-1 text-xs font-bold text-slate-600 dark:text-slate-400">pts</span>
           </div>
         </div>
       </div>
@@ -306,7 +306,7 @@ export function SoloPlayPage() {
           <button
             disabled={advancing}
             onClick={handleNext}
-            className="inline-flex items-center gap-2 rounded-2xl border border-violet-300 bg-violet-200 px-7 py-3.5 text-base font-black text-slate-900 shadow-sm transition hover:bg-violet-300 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-2xl border border-violet-300 bg-violet-200 px-7 py-3.5 text-base font-black text-slate-900 shadow-sm transition hover:bg-violet-300 disabled:opacity-50 dark:border-violet-500/40 dark:bg-violet-500/25 dark:text-violet-100 dark:hover:bg-violet-500/35"
           >
             {isLastQuestion ? 'Ver resumen final' : 'Siguiente pregunta'}
             <ArrowRight className="h-5 w-5" />

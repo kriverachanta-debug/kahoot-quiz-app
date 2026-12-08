@@ -61,22 +61,22 @@ export function ImageUploadField({
 
   return (
     <div className="space-y-2">
-      <span className="block text-xs font-bold uppercase tracking-wider text-slate-600">{label}</span>
+      <span className="block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">{label}</span>
 
       {value ? (
-        <div className="relative overflow-hidden rounded-2xl border border-slate-300 bg-slate-50">
+        <div className="relative overflow-hidden rounded-2xl border border-slate-300 bg-slate-50 dark:border-slate-600 dark:bg-slate-800">
           <img src={value} alt={label} className={`w-full object-cover ${previewClassName}`} />
           <button
             type="button"
             onClick={() => onChange(null)}
             title="Quitar imagen"
-            className="absolute right-2 top-2 rounded-lg bg-white/90 p-1.5 text-rose-700 shadow transition hover:bg-white"
+            className="absolute right-2 top-2 rounded-lg bg-white/90 p-1.5 text-rose-700 shadow transition hover:bg-white dark:bg-slate-800/90 dark:text-rose-400 dark:hover:bg-slate-700"
           >
             <Trash2 className="h-4 w-4" />
           </button>
         </div>
       ) : (
-        <label className="flex h-24 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-semibold text-slate-600 transition hover:border-violet-400 hover:text-slate-900">
+        <label className="flex h-24 w-full cursor-pointer flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 text-xs font-semibold text-slate-600 transition hover:border-violet-400 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:border-violet-500 dark:hover:text-slate-100">
           <input
             ref={inputRef}
             type="file"
@@ -93,8 +93,8 @@ export function ImageUploadField({
         </label>
       )}
 
-      {hint && <p className="text-[11px] text-slate-500">{hint}</p>}
-      {error && <p className="text-xs font-semibold text-rose-700">{error}</p>}
+      {hint && <p className="text-[11px] text-slate-500 dark:text-slate-400">{hint}</p>}
+      {error && <p className="text-xs font-semibold text-rose-700 dark:text-rose-400">{error}</p>}
     </div>
   );
 }
