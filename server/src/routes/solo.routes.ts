@@ -96,6 +96,7 @@ router.post('/start', optionalAuth, async (req: AuthenticatedRequest, res) => {
       questionOrderIds: JSON.stringify(ordered.map((q) => q.id)),
       currentIndex: 0,
       currentStartedAt: now,
+      answersJson: '{}',
       totalQuestions: ordered.length,
     },
   });

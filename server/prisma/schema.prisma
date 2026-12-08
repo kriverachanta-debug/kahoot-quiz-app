@@ -80,7 +80,7 @@ model SoloAttempt {
   questionOrderIds String    @db.Text // JSON array of ordered question IDs
   currentIndex     Int       @default(0)
   currentStartedAt DateTime?
-  answersJson      String    @default("{}") @db.LongText
+  answersJson      String    @db.LongText
   totalScore       Int       @default(0)
   correctCount     Int       @default(0)
   totalQuestions   Int
