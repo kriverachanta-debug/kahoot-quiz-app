@@ -103,6 +103,13 @@ export function Navbar() {
                 Mis Cuestionarios
               </Link>
               <Link
+                to="/folders"
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive('/folders')}`}
+              >
+                <FolderKanban className="h-4 w-4" />
+                Mis listas
+              </Link>
+              <Link
                 to="/quizzes/new"
                 className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive('/quizzes/new')}`}
               >

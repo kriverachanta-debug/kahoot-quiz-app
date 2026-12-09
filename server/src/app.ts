@@ -5,6 +5,7 @@ import cors from 'cors';
 import authRoutes from './routes/auth.routes';
 import quizRoutes from './routes/quiz.routes';
 import soloRoutes from './routes/solo.routes';
+import folderRoutes from './routes/folder.routes';
 import uploadRoutes, { UPLOADS_DIR } from './routes/upload.routes';
 
 export function createApp() {
@@ -28,6 +29,7 @@ export function createApp() {
   app.use('/api/auth', authRoutes);
   app.use('/api/quizzes', quizRoutes);
   app.use('/api/solo', soloRoutes);
+  app.use('/api/folders', folderRoutes);
   app.use('/api/uploads', uploadRoutes);
 
   const clientDistDir =

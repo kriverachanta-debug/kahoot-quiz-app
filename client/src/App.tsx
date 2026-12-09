@@ -10,6 +10,9 @@ import { QuizEditorPage } from './pages/QuizEditorPage';
 import { SoloPlayPage } from './pages/SoloPlayPage';
 import { JoinGamePage } from './pages/JoinGamePage';
 import { HostRoomPage } from './pages/HostRoomPage';
+import { FoldersPage } from './pages/FoldersPage';
+import { FolderDetailPage } from './pages/FolderDetailPage';
+import { ProfilePage } from './pages/ProfilePage';
 import { unlockAudio } from './lib/soundEffects';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -28,6 +31,8 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 }
 
 export function App() {
+  const { user } = useAuth();
+
   useEffect(() => {
     const handleUnlock = () => unlockAudio();
     window.addEventListener('pointerdown', handleUnlock, { passive: true });
@@ -82,6 +87,10 @@ export function App() {
                   </ProtectedRoute>
                 }
               />
+              <Route path="/folders" element={<FoldersPage />} />
+              <Route path="/folders/:id" element={<FolderDetailPage />} />
+              <Route path="/profile" element={<ProfilePage userId={user?.id ?? undefined} />} />
+              <Route path="/profile/:userId" element={<ProfilePage />} />
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
             </main>

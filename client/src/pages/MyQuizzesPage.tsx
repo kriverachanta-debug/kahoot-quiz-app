@@ -102,6 +102,7 @@ export function MyQuizzesPage() {
               onHost={() => navigate(`/host/${quiz.id}`)}
               hostDisabled={quiz.visibility !== 'PUBLIC'}
               onToggleFavorite={() => void handleToggleFavorite(quiz)}
+              onAddToFolder={() => {}}
               extraActions={
                 <>
                   <button

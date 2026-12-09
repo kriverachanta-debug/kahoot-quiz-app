@@ -107,3 +107,33 @@ export interface LeaderboardEntry {
 export interface PodiumEntry extends LeaderboardEntry {
   medal: 'GOLD' | 'SILVER' | 'BRONZE';
 }
+
+export type FolderVisibility = 'PUBLIC' | 'PRIVATE';
+
+export interface FolderSummary {
+  id: string;
+  title: string;
+  visibility: FolderVisibility;
+  userId: string;
+  quizCount: number;
+  createdAt: string;
+  updatedAt: string;
+  owner?: { id: string; username: string };
+  isOwner?: boolean;
+}
+
+export interface FolderQuizItem {
+  id: string;
+  title: string;
+  description: string;
+  coverImageUrl: string | null;
+  visibility: QuizVisibility;
+  questionCount: number;
+  author: { id: string; username: string };
+  orderIndex: number;
+}
+
+export interface FolderDetail {
+  folder: FolderSummary & { isOwner: boolean };
+  quizzes: FolderQuizItem[];
+}
