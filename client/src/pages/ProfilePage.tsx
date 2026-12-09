@@ -19,8 +19,8 @@ export function ProfilePage({ userId }: ProfilePageProps) {
     if (!userId) return;
     setLoading(true);
     Promise.all([
-      apiFetch<{ user: { id: string; username: string } }>(`/api/users/${userId}`),
-      apiFetch<{ folders: FolderSummary[] }>(`/api/users/${userId}/folders`),
+      apiFetch<{ user: { id: string; username: string } }>(`/api/folders/users/${userId}`),
+      apiFetch<{ folders: FolderSummary[] }>(`/api/folders/users/${userId}/folders`),
     ])
       .then(([userRes, foldersRes]) => {
         setOwner(userRes.user);
