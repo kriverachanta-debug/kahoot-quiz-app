@@ -59,6 +59,15 @@ export function orderQuestions<T extends { orderIndex: number }>(
 
 export function sanitizeQuestionForPlayer(question: ScoringQuestion) {
   const sortedOptions = [...question.options].sort((a, b) => a.orderIndex - b.orderIndex);
+
+  // Las opciones de respuesta se desordenan para el jugador en SINGLE_CHOICE y
+  // MULTIPLE_CHOICE (igual que ya ocurre con las respuestas de MATCHING).
+  // El servidor evalúa por optionId, por lo que el orden visual no afecta el puntaje.
+  const playerOptions =
+    question.type === 'MATCHING'
+      ? sortedOptions
+      : shuffleArray(sortedOptions);
+
   const base = {
     id: question.id,
     orderIndex: question.orderIndex,
@@ -67,7 +76,7 @@ export function sanitizeQuestionForPlayer(question: ScoringQuestion) {
     imageUrl: question.imageUrl ?? null,
     timeLimitSec: question.timeLimitSec,
     basePoints: question.basePoints,
-    options: sortedOptions.map((o) => ({
+    options: playerOptions.map((o) => ({
       id: o.id,
       text: o.text,
       orderIndex: o.orderIndex,
