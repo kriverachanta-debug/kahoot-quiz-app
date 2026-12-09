@@ -71,6 +71,7 @@ router.get('/mine', requireAuth, async (req: AuthenticatedRequest, res) => {
     where: { userId: req.user!.userId },
     orderBy: { updatedAt: 'desc' },
     include: {
+      user: { select: { id: true, username: true } },
       _count: { select: { quizzes: true } },
     },
   });

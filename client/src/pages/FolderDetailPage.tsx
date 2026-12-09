@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { Play, FolderKanban, Lock, Globe, Trash2 } from 'lucide-react';
 import { getFolder, removeQuizFromFolder } from '../lib/api';
 import { FolderDetail, FolderQuizItem } from '../types';
-import { AddToFolderDialog } from '../components/AddToFolderDialog';
 import { FolderForm } from '../components/FolderForm';
 
 export function FolderDetailPage() {
@@ -13,7 +12,6 @@ export function FolderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [openForm, setOpenForm] = useState(false);
-  const [openAdd, setOpenAdd] = useState(false);
 
   const loadFolder = useCallback(() => {
     if (!id) return;
@@ -47,11 +45,6 @@ export function FolderDetailPage() {
 
   const handleSaveFolder = () => {
     setOpenForm(false);
-    loadFolder();
-  };
-
-  const handleQuizAdded = () => {
-    setOpenAdd(false);
     loadFolder();
   };
 
@@ -89,21 +82,12 @@ export function FolderDetailPage() {
             {currentFolder.title}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            {currentFolder.quizCount} cuestionario{currentFolder.quizCount === 1 ? '' : 's'} ·{' '}
+            {quizzes.length} cuestionario{quizzes.length === 1 ? '' : 's'} ·{' '}
             {currentFolder.visibility === 'PUBLIC' ? 'Público' : 'Privado'}
           </p>
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {isOwner && (
-            <button
-              onClick={() => setOpenAdd(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-4 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-              Añadir quiz
-            </button>
-          )}
           {isOwner && (
             <button
               onClick={() => setOpenForm(true)}
@@ -123,25 +107,19 @@ export function FolderDetailPage() {
       </div>
 
       {isOwner && openForm && (
-        <div className="mb-6">
-          <FolderForm
-            onSave={handleSaveFolder}
-            initial={{
-              id: currentFolder.id,
-              title: currentFolder.title,
-              visibility: currentFolder.visibility as 'PUBLIC' | 'PRIVATE',
-            }}
-          />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md">
+            <FolderForm
+              onSave={handleSaveFolder}
+              onClose={() => setOpenForm(false)}
+              initial={{
+                id: currentFolder.id,
+                title: currentFolder.title,
+                visibility: currentFolder.visibility as 'PUBLIC' | 'PRIVATE',
+              }}
+            />
+          </div>
         </div>
-      )}
-
-      {openAdd && (
-        <AddToFolderDialog
-          open={openAdd}
-          quizId=""
-          onClose={() => setOpenAdd(false)}
-          onAdded={handleQuizAdded}
-        />
       )}
 
       {error && (
@@ -225,7 +203,14 @@ function FolderQuizRow({
             </div>
           )}
           <div className="min-w-0">
-            <h4 className="font-bold text-slate-900 dark:text-slate-100 truncate">{quiz.title}</h4>
+            <h4 className="font-bold text-slate-900 dark:text-slate-100 truncate">
+              {quiz.title}
+            </h4>
+            {quiz.description && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 truncate">
+                {quiz.description}
+              </p>
+            )}
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
               {quiz.author.username} · {quiz.questionCount} pregunta{quiz.questionCount === 1 ? '' : 's'}
             </p>

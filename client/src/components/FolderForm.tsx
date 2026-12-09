@@ -1,14 +1,15 @@
 import { useState } from 'react';
-import { FolderKanban, Lock, Globe } from 'lucide-react';
+import { FolderKanban, Lock, Globe, X } from 'lucide-react';
 import { createFolder, updateFolder } from '../lib/api';
 import { FolderVisibility } from '../types';
 
 interface FolderFormProps {
   onSave: (folder: { id: string; title: string; visibility: FolderVisibility }) => void;
+  onClose?: () => void;
   initial?: { id: string; title: string; visibility: FolderVisibility };
 }
 
-export function FolderForm({ onSave, initial }: FolderFormProps) {
+export function FolderForm({ onSave, onClose, initial }: FolderFormProps) {
   const [title, setTitle] = useState(initial?.title ?? '');
   const [visibility, setVisibility] = useState<FolderVisibility>(initial?.visibility ?? 'PUBLIC');
   const [submitting, setSubmitting] = useState(false);
@@ -36,13 +37,26 @@ export function FolderForm({ onSave, initial }: FolderFormProps) {
 
   return (
     <div className="rounded-3xl border border-violet-200 bg-white/90 p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900/90">
-      <div className="mb-4 flex items-center gap-2">
-        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-400">
-          <FolderKanban className="h-5 w-5" />
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-400">
+            <FolderKanban className="h-5 w-5" />
+          </div>
+          <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">
+            {isEditing ? 'Editar lista' : 'Crear nueva lista'}
+          </h2>
         </div>
-        <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">
-          {isEditing ? 'Editar lista' : 'Crear nueva lista'}
-        </h2>
+
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="rounded-xl p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white transition"
+            aria-label="Cerrar"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        )}
       </div>
 
       {error && (
