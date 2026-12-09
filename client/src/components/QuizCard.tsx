@@ -63,10 +63,10 @@ export function QuizCard({
                 }}
                 title="Añadir a lista"
                 aria-label="Añadir a lista"
-                className="rounded-full border border-white/70 bg-white/90 p-1.5 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:bg-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="rounded-full border border-white/70 bg-white/90 p-2 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:bg-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 <svg
-                  className="h-4 w-4"
+                  className="h-5 w-5"
                   fill="none"
                   viewBox="0 0 24 24"
                   stroke="currentColor"
