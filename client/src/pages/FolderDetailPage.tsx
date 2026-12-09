@@ -123,15 +123,18 @@ export function FolderDetailPage() {
       </div>
 
       {isOwner && openForm && (
-        <div className="mb-6">
-          <FolderForm
-            onSave={handleSaveFolder}
-            initial={{
-              id: currentFolder.id,
-              title: currentFolder.title,
-              visibility: currentFolder.visibility as 'PUBLIC' | 'PRIVATE',
-            }}
-          />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md">
+            <FolderForm
+              onSave={handleSaveFolder}
+              onClose={() => setOpenForm(false)}
+              initial={{
+                id: currentFolder.id,
+                title: currentFolder.title,
+                visibility: currentFolder.visibility as 'PUBLIC' | 'PRIVATE',
+              }}
+            />
+          </div>
         </div>
       )}
 
