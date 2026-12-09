@@ -89,7 +89,7 @@ export function FolderDetailPage() {
             {currentFolder.title}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-400">
-            {currentFolder.quizCount} cuestionario{currentFolder.quizCount === 1 ? '' : 's'} ·{' '}
+            {quizzes.length} cuestionario{quizzes.length === 1 ? '' : 's'} ·{' '}
             {currentFolder.visibility === 'PUBLIC' ? 'Público' : 'Privado'}
           </p>
         </div>
@@ -225,7 +225,14 @@ function FolderQuizRow({
             </div>
           )}
           <div className="min-w-0">
-            <h4 className="font-bold text-slate-900 dark:text-slate-100 truncate">{quiz.title}</h4>
+            <h4 className="font-bold text-slate-900 dark:text-slate-100 truncate">
+              {quiz.title}
+            </h4>
+            {quiz.description && (
+              <p className="text-xs text-slate-500 dark:text-slate-400 line-clamp-1 truncate">
+                {quiz.description}
+              </p>
+            )}
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
               {quiz.author.username} · {quiz.questionCount} pregunta{quiz.questionCount === 1 ? '' : 's'}
             </p>
