@@ -3,7 +3,6 @@ import { Link, useParams } from 'react-router-dom';
 import { Play, FolderKanban, Lock, Globe, Trash2 } from 'lucide-react';
 import { getFolder, removeQuizFromFolder } from '../lib/api';
 import { FolderDetail, FolderQuizItem } from '../types';
-import { AddToFolderDialog } from '../components/AddToFolderDialog';
 import { FolderForm } from '../components/FolderForm';
 
 export function FolderDetailPage() {
@@ -13,7 +12,6 @@ export function FolderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [openForm, setOpenForm] = useState(false);
-  const [openAdd, setOpenAdd] = useState(false);
 
   const loadFolder = useCallback(() => {
     if (!id) return;
@@ -47,11 +45,6 @@ export function FolderDetailPage() {
 
   const handleSaveFolder = () => {
     setOpenForm(false);
-    loadFolder();
-  };
-
-  const handleQuizAdded = () => {
-    setOpenAdd(false);
     loadFolder();
   };
 
@@ -97,15 +90,6 @@ export function FolderDetailPage() {
         <div className="flex flex-wrap gap-2">
           {isOwner && (
             <button
-              onClick={() => setOpenAdd(true)}
-              className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-4 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
-            >
-              <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-              Añadir quiz
-            </button>
-          )}
-          {isOwner && (
-            <button
               onClick={() => setOpenForm(true)}
               className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             >
@@ -136,15 +120,6 @@ export function FolderDetailPage() {
             />
           </div>
         </div>
-      )}
-
-      {openAdd && (
-        <AddToFolderDialog
-          open={openAdd}
-          quizId=""
-          onClose={() => setOpenAdd(false)}
-          onAdded={handleQuizAdded}
-        />
       )}
 
       {error && (
