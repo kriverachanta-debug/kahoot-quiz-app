@@ -53,18 +53,47 @@ export function QuizCard({
         )}
 
         {showFavorite && onToggleFavorite && (
-          <button
-            type="button"
-            onClick={onToggleFavorite}
-            title={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
-            aria-label={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
-            aria-pressed={quiz.isFavorite}
-            className="absolute right-3 top-3 rounded-full border border-white/70 bg-white/90 p-2 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:text-rose-600 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-300 dark:hover:text-rose-400"
-          >
-            <Heart
-              className={`h-5 w-5 transition ${quiz.isFavorite ? 'fill-current text-rose-600 dark:text-rose-400' : ''}`}
-            />
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              title={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+              aria-label={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+              aria-pressed={quiz.isFavorite}
+              className="absolute right-3 top-3 rounded-full border border-white/70 bg-white/90 p-2 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:text-rose-600 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-300 dark:hover:text-rose-400"
+            >
+              <Heart
+                className={`h-5 w-5 transition ${quiz.isFavorite ? 'fill-current text-rose-600 dark:text-rose-400' : ''}`}
+              />
+            </button>
+
+            {isPublic && onAddToFolder && (
+              <button
+                type="button"
+                onClick={() => {
+                  setOpenAdd(true);
+                  onAddToFolder(quiz.id);
+                }}
+                title="Añadir a lista"
+                aria-label="Añadir a lista"
+                className="absolute right-3 top-11 rounded-full border border-white/70 bg-white/90 p-1.5 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:bg-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                <svg
+                  className="h-4 w-4"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M12 4v16m8-8H4"
+                  />
+                </svg>
+              </button>
+            )}
+          </>
         )}
       </div>
 
@@ -142,19 +171,6 @@ export function QuizCard({
           </div>
 
           {extraActions && <div className="mt-2 grid grid-cols-2 gap-2.5">{extraActions}</div>}
-
-          {isPublic && onAddToFolder && (
-            <button
-              onClick={() => {
-                setOpenAdd(true);
-                onAddToFolder(quiz.id);
-              }}
-              className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-3 py-2 text-xs font-bold text-slate-900 transition hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
-            >
-              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
-              Añadir a lista
-            </button>
-          )}
         </div>
       </div>
 
