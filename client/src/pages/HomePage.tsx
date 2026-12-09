@@ -230,6 +230,7 @@ export function HomePage() {
                 onSolo={() => navigate(`/solo/${quiz.id}`)}
                 onHost={() => handleHost(quiz)}
                 onToggleFavorite={() => void handleToggleFavorite(quiz)}
+                onAddToFolder={() => {}}
                 hostDisabled={false}
               />
             ))}

@@ -44,3 +44,51 @@ export async function uploadImage(dataUrl: string): Promise<string> {
   });
   return res.url;
 }
+
+/* ==================== Carpetas / Listas ==================== */
+
+export interface CreateFolderInput {
+  title: string;
+  visibility?: 'PUBLIC' | 'PRIVATE';
+}
+
+export interface UpdateFolderInput {
+  title?: string;
+  visibility?: 'PUBLIC' | 'PRIVATE';
+}
+
+export async function createFolder(data: CreateFolderInput): Promise<{ folder: import('../types').FolderSummary }> {
+  return apiFetch('/api/folders', { method: 'POST', body: JSON.stringify(data) });
+}
+
+export async function listMyFolders(): Promise<{ folders: import('../types').FolderSummary[] }> {
+  return apiFetch('/api/folders/mine');
+}
+
+export async function listPublicFolders(): Promise<{ folders: import('../types').FolderSummary[] }> {
+  return apiFetch('/api/folders/public');
+}
+
+export async function getFolder(folderId: string): Promise<{ folder: import('../types').FolderDetail['folder']; quizzes: import('../types').FolderQuizItem[] }> {
+  return apiFetch(`/api/folders/${folderId}`);
+}
+
+export async function updateFolder(folderId: string, data: UpdateFolderInput): Promise<{ folder: import('../types').FolderSummary }> {
+  return apiFetch(`/api/folders/${folderId}`, { method: 'PUT', body: JSON.stringify(data) });
+}
+
+export async function deleteFolder(folderId: string): Promise<{ ok: boolean }> {
+  return apiFetch(`/api/folders/${folderId}`, { method: 'DELETE' });
+}
+
+export async function addQuizToFolder(folderId: string, quizId: string): Promise<{ ok: boolean }> {
+  return apiFetch(`/api/folders/${folderId}/quizzes/${quizId}`, { method: 'POST' });
+}
+
+export async function removeQuizFromFolder(folderId: string, quizId: string): Promise<{ ok: boolean }> {
+  return apiFetch(`/api/folders/${folderId}/quizzes/${quizId}`, { method: 'DELETE' });
+}
+
+export async function reorderFolderQuizzes(folderId: string, quizIds: string[]): Promise<{ ok: boolean }> {
+  return apiFetch(`/api/folders/${folderId}/order`, { method: 'PUT', body: JSON.stringify({ quizIds }) });
+}

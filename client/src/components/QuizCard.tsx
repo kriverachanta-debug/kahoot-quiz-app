@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   Globe,
   Heart,
@@ -11,12 +11,14 @@ import {
   User as UserIcon,
 } from 'lucide-react';
 import { QuizSummary } from '../types';
+import { AddToFolderDialog } from './AddToFolderDialog';
 
 interface QuizCardProps {
   quiz: QuizSummary;
   onSolo: () => void;
   onHost: () => void;
   onToggleFavorite?: () => void;
+  onAddToFolder?: (quizId: string) => void;
   showFavorite?: boolean;
   hostDisabled?: boolean;
   extraActions?: React.ReactNode;
@@ -27,11 +29,13 @@ export function QuizCard({
   onSolo,
   onHost,
   onToggleFavorite,
+  onAddToFolder,
   showFavorite = true,
   hostDisabled = false,
   extraActions,
 }: QuizCardProps) {
   const isPublic = quiz.visibility === 'PUBLIC';
+  const [openAdd, setOpenAdd] = useState(false);
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-violet-200 bg-white/85 shadow-md shadow-violet-100/60 transition hover:border-violet-400 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900/85 dark:shadow-black/40 dark:hover:border-violet-500/60">
@@ -138,8 +142,30 @@ export function QuizCard({
           </div>
 
           {extraActions && <div className="mt-2 grid grid-cols-2 gap-2.5">{extraActions}</div>}
+
+          {isPublic && onAddToFolder && (
+            <button
+              onClick={() => {
+                setOpenAdd(true);
+                onAddToFolder(quiz.id);
+              }}
+              className="mt-2 w-full inline-flex items-center justify-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-3 py-2 text-xs font-bold text-slate-900 transition hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
+            >
+              <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" /></svg>
+              Añadir a lista
+            </button>
+          )}
         </div>
       </div>
+
+      {isPublic && onAddToFolder && (
+        <AddToFolderDialog
+          open={openAdd}
+          quizId={quiz.id}
+          onClose={() => setOpenAdd(false)}
+        />
+      )}
     </article>
   );
 }
+
