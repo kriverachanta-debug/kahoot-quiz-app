@@ -53,20 +53,7 @@ export function QuizCard({
         )}
 
         {showFavorite && onToggleFavorite && (
-          <>
-            <button
-              type="button"
-              onClick={onToggleFavorite}
-              title={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
-              aria-label={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
-              aria-pressed={quiz.isFavorite}
-              className="absolute right-3 top-3 rounded-full border border-white/70 bg-white/90 p-2 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:text-rose-600 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-300 dark:hover:text-rose-400"
-            >
-              <Heart
-                className={`h-5 w-5 transition ${quiz.isFavorite ? 'fill-current text-rose-600 dark:text-rose-400' : ''}`}
-              />
-            </button>
-
+          <div className="absolute right-3 top-3 flex items-center gap-2">
             {isPublic && onAddToFolder && (
               <button
                 type="button"
@@ -76,7 +63,7 @@ export function QuizCard({
                 }}
                 title="Añadir a lista"
                 aria-label="Añadir a lista"
-                className="absolute right-3 top-11 rounded-full border border-white/70 bg-white/90 p-1.5 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:bg-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+                className="rounded-full border border-white/70 bg-white/90 p-1.5 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:bg-white dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
               >
                 <svg
                   className="h-4 w-4"
@@ -93,7 +80,20 @@ export function QuizCard({
                 </svg>
               </button>
             )}
-          </>
+
+            <button
+              type="button"
+              onClick={onToggleFavorite}
+              title={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+              aria-label={quiz.isFavorite ? 'Quitar de favoritos' : 'Añadir a favoritos'}
+              aria-pressed={quiz.isFavorite}
+              className="rounded-full border border-white/70 bg-white/90 p-2 text-slate-600 shadow-md backdrop-blur transition hover:scale-105 hover:text-rose-600 dark:border-slate-600 dark:bg-slate-800/90 dark:text-slate-300 dark:hover:text-rose-400"
+            >
+              <Heart
+                className={`h-5 w-5 transition ${quiz.isFavorite ? 'fill-current text-rose-600 dark:text-rose-400' : ''}`}
+              />
+            </button>
+          </div>
         )}
       </div>
 
