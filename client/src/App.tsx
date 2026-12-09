@@ -1,7 +1,6 @@
 import { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { AuthProvider, useAuth } from './context/AuthContext';
-import { ThemeProvider } from './context/ThemeContext';
+import { useAuth } from './context/AuthContext';
 import { Navbar } from './components/Navbar';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
@@ -44,60 +43,59 @@ export function App() {
   }, []);
 
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <BrowserRouter>
-          <div className="min-h-screen bg-gradient-to-br from-rose-50 via-amber-50/75 to-sky-100 text-slate-900 transition-colors dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 dark:text-slate-100">
-            <Navbar />
-            <main className="pb-16">
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/auth" element={<AuthPage />} />
-              <Route path="/join" element={<JoinGamePage />} />
-              <Route path="/solo/:quizId" element={<SoloPlayPage />} />
-              <Route
-                path="/my-quizzes"
-                element={
-                  <ProtectedRoute>
-                    <MyQuizzesPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/quizzes/new"
-                element={
-                  <ProtectedRoute>
-                    <QuizEditorPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/quizzes/:id/edit"
-                element={
-                  <ProtectedRoute>
-                    <QuizEditorPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/host/:quizId"
-                element={
-                  <ProtectedRoute>
-                    <HostRoomPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/folders" element={<FoldersPage />} />
-              <Route path="/folders/:id" element={<FolderDetailPage />} />
-              <Route path="/profile" element={<ProfilePage userId={user?.id ?? undefined} />} />
-              <Route path="/profile/:userId" element={<ProfilePage />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Routes>
-            </main>
-          </div>
-        </BrowserRouter>
-      </AuthProvider>
-    </ThemeProvider>
+    <BrowserRouter>
+      <div className="min-h-screen bg-gradient-to-br from-rose-50 via-amber-50/75 to-sky-100 text-slate-900 transition-colors dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 dark:text-slate-100">
+        <Navbar />
+        <main className="pb-16">
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/join" element={<JoinGamePage />} />
+            <Route path="/solo/:quizId" element={<SoloPlayPage />} />
+            <Route
+              path="/my-quizzes"
+              element={
+                <ProtectedRoute>
+                  <MyQuizzesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/quizzes/new"
+              element={
+                <ProtectedRoute>
+                  <QuizEditorPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/quizzes/:id/edit"
+              element={
+                <ProtectedRoute>
+                  <QuizEditorPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/host/:quizId"
+              element={
+                <ProtectedRoute>
+                  <HostRoomPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/folders" element={<FoldersPage />} />
+            <Route path="/folders/:id" element={<FolderDetailPage />} />
+            <Route
+              path="/profile"
+              element={<ProfilePage userId={user?.id ?? undefined} />}
+            />
+            <Route path="/profile/:userId" element={<ProfilePage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      </div>
+    </BrowserRouter>
   );
 }
 
