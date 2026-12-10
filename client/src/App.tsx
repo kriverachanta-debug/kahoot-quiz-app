@@ -12,6 +12,10 @@ import { HostRoomPage } from './pages/HostRoomPage';
 import { FoldersPage } from './pages/FoldersPage';
 import { FolderDetailPage } from './pages/FolderDetailPage';
 import { ProfilePage } from './pages/ProfilePage';
+import { FlashcardsPage } from './pages/FlashcardsPage';
+import { FlashcardSetEditorPage } from './pages/FlashcardSetEditorPage';
+import { FlashcardPracticeView } from './pages/FlashcardPracticeView';
+import { QuizToFlashcardsPage } from './pages/QuizToFlashcardsPage';
 import { unlockAudio } from './lib/soundEffects';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
@@ -91,6 +95,11 @@ export function App() {
               element={<ProfilePage userId={user?.id ?? undefined} />}
             />
             <Route path="/profile/:userId" element={<ProfilePage />} />
+            <Route path="/flashcards" element={<FlashcardsPage />} />
+            <Route path="/flashcards/new" element={<FlashcardSetEditorPage />} />
+            <Route path="/flashcards/:id/edit" element={<FlashcardSetEditorPage />} />
+            <Route path="/flashcards/:id/practice" element={<FlashcardPracticeView />} />
+            <Route path="/flashcards/convert" element={<QuizToFlashcardsPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </main>

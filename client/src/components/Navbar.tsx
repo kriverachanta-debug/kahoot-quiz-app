@@ -7,6 +7,7 @@ import {
   LogOut,
   Moon,
   PlusCircle,
+  Play,
   Sparkles,
   Sun,
   UserCheck,
@@ -108,6 +109,13 @@ export function Navbar() {
               >
                 <FolderKanban className="h-4 w-4" />
                 Mis listas
+              </Link>
+              <Link
+                to="/flashcards"
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive('/flashcards')}`}
+              >
+                <Play className="h-4 w-4" />
+                Flashcards
               </Link>
               <Link
                 to="/quizzes/new"

@@ -137,3 +137,64 @@ export interface FolderDetail {
   folder: FolderSummary & { isOwner: boolean };
   quizzes: FolderQuizItem[];
 }
+
+/* ==================== Flashcards ==================== */
+
+export type FlashcardVisibility = 'PUBLIC' | 'PRIVATE';
+
+export interface Flashcard {
+  id: string;
+  front: string;
+  back: string;
+  orderIndex: number;
+}
+
+export interface FlashcardSetSummary {
+  id: string;
+  title: string;
+  description: string;
+  visibility: FlashcardVisibility;
+  userId: string;
+  cardCount: number;
+  createdAt: string;
+  updatedAt: string;
+  owner?: { id: string; username: string };
+  isOwner?: boolean;
+}
+
+export interface FlashcardSetDetail {
+  set: FlashcardSetSummary & { isOwner: boolean };
+  flashcards: Flashcard[];
+}
+
+export interface CreateFlashcardSetInput {
+  title: string;
+  description?: string;
+  visibility?: FlashcardVisibility;
+}
+
+export interface UpdateFlashcardSetInput {
+  title?: string;
+  description?: string;
+  visibility?: FlashcardVisibility;
+}
+
+export interface CreateFlashcardInput {
+  front: string;
+  back: string;
+}
+
+export interface UpdateFlashcardInput {
+  front?: string;
+  back?: string;
+}
+
+export interface ReorderFlashcardsInput {
+  cardIds: string[];
+}
+
+export interface QuizToFlashcardsInput {
+  title: string;
+  description?: string;
+  visibility?: FlashcardVisibility;
+}
