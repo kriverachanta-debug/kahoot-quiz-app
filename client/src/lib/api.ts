@@ -138,3 +138,26 @@ export async function reorderFlashcards(setId: string, cardIds: string[]): Promi
 export async function convertQuizToFlashcards(quizId: string, data: import('../types').QuizToFlashcardsInput): Promise<{ set: import('../types').FlashcardSetSummary; flashcards: import('../types').Flashcard[] }> {
   return apiFetch(`/api/flashcards/quizzes/${quizId}/to-flashcards`, { method: 'POST', body: JSON.stringify(data) });
 }
+
+/* ==================== Flashcards Import/Export ==================== */
+
+export async function exportFlashcards(setId: string): Promise<any> {
+  const res = await fetch(`/api/flashcards/${setId}/export`, {
+    method: 'GET',
+    headers: {
+      Authorization: `Bearer ${getStoredToken() ?? ''}`,
+    },
+  });
+  if (!res.ok) {
+    const data = await res.json().catch(() => ({}));
+    throw new Error(data.error || `Error HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+export async function importFlashcards(setId: string, flashcards: Array<{ front: string; back: string }>): Promise<{ ok: boolean; imported: number; message: string }> {
+  return apiFetch(`/api/flashcards/${setId}/import`, {
+    method: 'POST',
+    body: JSON.stringify(flashcards),
+  });
+}
