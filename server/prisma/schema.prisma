@@ -18,6 +18,7 @@ model User {
   folders        Folder[]
   soloAttempts   SoloAttempt[]
   hostedSessions GameSession[]
+  flashcardSets  FlashcardSet[]
 }
 
 model Quiz {
@@ -37,6 +38,7 @@ model Quiz {
   folderQuiz    FolderQuiz[]
   soloAttempts  SoloAttempt[]
   gameSessions  GameSession[]
+  flashcardSets FlashcardSet[]
 }
 
 model Favorite {
@@ -122,4 +124,28 @@ model GameSession {
   status      String   @default("WAITING") // "WAITING" | "IN_PROGRESS" | "FINISHED"
   resultsJson String?  @db.LongText
   createdAt   DateTime @default(now())
+}
+
+model FlashcardSet {
+  id          String     @id @default(cuid())
+  title       String     @db.VarChar(200)
+  description String?    @db.VarChar(1000)
+  visibility  String     @default("PUBLIC") // "PUBLIC" | "PRIVATE"
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  quizId      String?    // Cuestionario de origen si se generó a partir de uno
+  quiz        Quiz?      @relation(fields: [quizId], references: [id], onDelete: SetNull)
+  flashcards  Flashcard[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model Flashcard {
+  id            String   @id @default(cuid())
+  setId         String
+  flashcardSet  FlashcardSet @relation(fields: [setId], references: [id], onDelete: Cascade)
+  front         String   @db.VarChar(2000) // Pregunta
+  back          String   @db.VarChar(2000) // Respuesta
+  orderIndex    Int
+  createdAt     DateTime @default(now())
 }

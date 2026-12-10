@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
+  ChevronDown,
   FolderKanban,
   Gamepad2,
   LogIn,
   LogOut,
   Moon,
   PlusCircle,
+  Play,
   Sparkles,
   Sun,
   UserCheck,
@@ -16,6 +18,57 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { isSoundMuted, setSoundMuted, subscribeMute, unlockAudio } from '../lib/soundEffects';
+
+interface DropdownMenuProps {
+  trigger: React.ReactNode;
+  children: React.ReactNode;
+}
+
+export function DropdownMenu({ trigger, children }: DropdownMenuProps) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <div className="relative" onMouseLeave={() => setOpen(false)} onMouseEnter={() => setOpen(true)}>
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-sm font-bold text-slate-900 transition hover:bg-violet-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+      >
+        {trigger}
+        <ChevronDown className="h-3.5 w-3.5" />
+      </button>
+      {open && (
+        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-violet-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900 z-50">
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+interface DropdownItemProps {
+  children: React.ReactNode;
+  href: string;
+  active?: boolean;
+  icon?: React.ReactNode;
+}
+
+function DropdownItem({ children, href, active, icon }: DropdownItemProps) {
+  const isActive = active || false;
+  return (
+    <Link
+      to={href}
+      className={`flex items-center gap-2 px-4 py-3 text-sm transition ${
+        isActive
+          ? 'bg-violet-50 text-violet-900 dark:bg-violet-900/20 dark:text-violet-200'
+          : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white'
+      }`}
+    >
+      {icon && <span className="shrink-0">{icon}</span>}
+      {children}
+    </Link>
+  );
+}
 
 export function Navbar() {
   const { user, logout } = useAuth();
@@ -29,11 +82,6 @@ export function Navbar() {
   useEffect(() => {
     return subscribeMute(setMuted);
   }, []);
-
-  const isActive = (path: string) =>
-    location.pathname === path
-      ? 'bg-violet-200/80 text-slate-900 dark:bg-violet-500/25 dark:text-violet-100'
-      : 'text-slate-700 hover:text-slate-950 hover:bg-violet-100/70 dark:text-slate-300 dark:hover:bg-violet-500/15 dark:hover:text-white';
 
   const toggleSound = () => {
     unlockAudio();
@@ -95,27 +143,48 @@ export function Navbar() {
 
           {user && (
             <>
-              <Link
-                to="/my-quizzes"
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive('/my-quizzes')}`}
-              >
-                <FolderKanban className="h-4 w-4" />
-                Mis Cuestionarios
-              </Link>
-              <Link
-                to="/folders"
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive('/folders')}`}
-              >
-                <FolderKanban className="h-4 w-4" />
-                Mis listas
-              </Link>
-              <Link
-                to="/quizzes/new"
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold transition ${isActive('/quizzes/new')}`}
-              >
-                <PlusCircle className="h-4 w-4" />
-                Crear
-              </Link>
+              {/* Menú desplegable: Crear */}
+              <DropdownMenu trigger={<span><PlusCircle className="h-4 w-4" /> Crear</span>}>
+                <DropdownItem
+                  href="/quizzes/new"
+                  icon={<PlusCircle className="h-4 w-4 text-violet-600" />}
+                  active={location.pathname === '/quizzes/new'}
+                >
+                  Cuestionario
+                </DropdownItem>
+                <DropdownItem
+                  href="/flashcards/new"
+                  icon={<Play className="h-4 w-4 text-violet-600" />}
+                  active={location.pathname === '/flashcards/new'}
+                >
+                  Flashcards
+                </DropdownItem>
+              </DropdownMenu>
+
+              {/* Menú desplegable: Mi contenido */}
+              <DropdownMenu trigger={<span><FolderKanban className="h-4 w-4" /> Mi contenido</span>}>
+                <DropdownItem
+                  href="/my-quizzes"
+                  icon={<FolderKanban className="h-4 w-4 text-violet-600" />}
+                  active={location.pathname === '/my-quizzes'}
+                >
+                  Mis cuestionarios
+                </DropdownItem>
+                <DropdownItem
+                  href="/flashcards"
+                  icon={<Play className="h-4 w-4 text-violet-600" />}
+                  active={location.pathname === '/flashcards'}
+                >
+                  Mis flashcards
+                </DropdownItem>
+                <DropdownItem
+                  href="/folders"
+                  icon={<FolderKanban className="h-4 w-4 text-violet-600" />}
+                  active={location.pathname === '/folders'}
+                >
+                  Mis listas
+                </DropdownItem>
+              </DropdownMenu>
             </>
           )}
 
