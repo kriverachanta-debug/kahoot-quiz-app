@@ -7,6 +7,7 @@ import {
   Link2,
   ListOrdered,
   Lock,
+  Play,
   Plus,
   Save,
   Shuffle,
@@ -15,6 +16,7 @@ import {
 import { apiFetch } from '../lib/api';
 import { ImageUploadField } from '../components/ImageUploadField';
 import { QuizImportExport } from '../components/QuizImportExport';
+import { convertQuizToFlashcards } from '../lib/api';
 import {
   EditableOption,
   EditableQuestion,
@@ -68,6 +70,10 @@ export function QuizEditorPage() {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [importError, setImportError] = useState('');
+  const [openConvert, setOpenConvert] = useState(false);
+  const [converting, setConverting] = useState(false);
+  const [convertTitle, setConvertTitle] = useState('');
+  const [convertVisibility, setConvertVisibility] = useState<'PUBLIC' | 'PRIVATE'>('PUBLIC');
 
   useEffect(() => {
     if (!id) return;
@@ -224,6 +230,25 @@ export function QuizEditorPage() {
     }
   };
 
+  const handleConvertToFlashcards = async () => {
+    if (!id) return;
+    setConverting(true);
+    setError('');
+    try {
+      const res = await convertQuizToFlashcards(id, {
+        title: convertTitle,
+        description: '',
+        visibility: convertVisibility,
+      });
+      setOpenConvert(false);
+      navigate(`/flashcards/${res.set.id}/practice`);
+    } catch (err) {
+      setError((err as Error).message);
+    } finally {
+      setConverting(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-12 text-center font-medium text-slate-600 dark:text-slate-400">
@@ -239,14 +264,30 @@ export function QuizEditorPage() {
           <h1 className="text-3xl font-black text-slate-900 dark:text-slate-100">
             {isEditing ? 'Editar cuestionario' : 'Crear nuevo cuestionario'}
           </h1>
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-200 px-6 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
-          >
-            <Save className="h-4 w-4 text-emerald-900 dark:text-emerald-300" />
-            {saving ? 'Guardando...' : 'Guardar cuestionario'}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            {isEditing && (
+              <button
+                type="button"
+                onClick={() => {
+                  setConvertTitle(title);
+                  setConvertVisibility(visibility);
+                  setOpenConvert(true);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-4 py-3 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
+              >
+                <Play className="h-4 w-4 text-violet-700 dark:text-violet-400" />
+                Convertir a flashcards
+              </button>
+            )}
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-2xl border border-emerald-400 bg-emerald-200 px-6 py-3 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
+            >
+              <Save className="h-4 w-4 text-emerald-900 dark:text-emerald-300" />
+              {saving ? 'Guardando...' : 'Guardar cuestionario'}
+            </button>
+          </div>
         </div>
 
         {error && (
@@ -599,6 +640,102 @@ export function QuizEditorPage() {
           </button>
         </div>
       </form>
+
+      {openConvert && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+          <div className="w-full max-w-md">
+            <div className="rounded-3xl border border-violet-200 bg-white/90 p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900/90">
+              <div className="mb-4 flex items-center gap-2">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-900/50 dark:text-violet-400">
+                  <Play className="h-5 w-5" />
+                </div>
+                <h2 className="text-xl font-black text-slate-900 dark:text-slate-100">
+                  Convertir a flashcards
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setOpenConvert(false)}
+                className="absolute right-3 top-3 rounded-xl p-2 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white"
+                aria-label="Cerrar"
+              >
+                ✕
+              </button>
+
+              <p className="mb-4 text-sm text-slate-600 dark:text-slate-400">
+                Se extraerán las preguntas y sus respuestas correctas de este cuestionario para crear un set de flashcards.
+              </p>
+
+              <div className="space-y-4">
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                    Título del set
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    minLength={1}
+                    maxLength={200}
+                    value={convertTitle}
+                    onChange={(e) => setConvertTitle(e.target.value)}
+                    placeholder="Ej. Capitales del mundo - Flashcards"
+                    className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm text-slate-900 placeholder:text-slate-400 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-violet-500"
+                  />
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
+                    Visibilidad
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setConvertVisibility('PUBLIC')}
+                      className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
+                        convertVisibility === 'PUBLIC'
+                          ? 'border-emerald-400 bg-emerald-100 text-emerald-950 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
+                      }`}
+                    >
+                      Público
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setConvertVisibility('PRIVATE')}
+                      className={`flex items-center justify-center gap-1.5 rounded-xl border py-2.5 text-sm font-bold transition ${
+                        convertVisibility === 'PRIVATE'
+                          ? 'border-amber-400 bg-amber-100 text-amber-950 dark:border-amber-500/50 dark:bg-amber-500/20 dark:text-amber-100'
+                          : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
+                      }`}
+                    >
+                      Privado
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4">
+                <button
+                  type="button"
+                  onClick={() => setOpenConvert(false)}
+                  className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  onClick={handleConvertToFlashcards}
+                  disabled={converting}
+                  className="inline-flex items-center gap-2 rounded-xl border border-emerald-400 bg-emerald-200 px-6 py-2.5 text-sm font-black text-slate-900 shadow-sm transition hover:bg-emerald-300 disabled:opacity-50 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
+                >
+                  {converting ? 'Convirtiendo...' : 'Convertir a flashcards'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
