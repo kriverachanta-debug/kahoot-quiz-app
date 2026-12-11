@@ -336,4 +336,98 @@ router.get('/users/:userId/folders', optionalAuth, async (req: AuthenticatedRequ
   });
 });
 
+// Cuestionarios públicos de un usuario (para su perfil)
+router.get('/users/:userId/quizzes', optionalAuth, async (req: AuthenticatedRequest, res) => {
+  const userId = String(req.params.userId);
+  const quizzes = await prisma.quiz.findMany({
+    where: { authorId: userId, visibility: 'PUBLIC' },
+    orderBy: { updatedAt: 'desc' },
+    include: {
+      author: { select: { id: true, username: true } },
+      _count: { select: { questions: true } },
+    },
+  });
+
+  const favoriteIds = await getFavoriteIds(
+    req.user?.userId,
+    quizzes.map((q) => q.id)
+  );
+
+  res.json({
+    quizzes: quizzes.map((quiz) => toQuizSummary(quiz, favoriteIds.has(quiz.id))),
+  });
+});
+
+// Favoritos públicos de un usuario (para su perfil)
+router.get('/users/:userId/favorites', optionalAuth, async (req: AuthenticatedRequest, res) => {
+  const userId = String(req.params.userId);
+  const favorites = await prisma.favorite.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    include: {
+      quiz: {
+        include: {
+          author: { select: { id: true, username: true } },
+          _count: { select: { questions: true } },
+        },
+      },
+    },
+  });
+
+  res.json({
+    quizzes: favorites.map((favorite) => toQuizSummary(favorite.quiz, true)),
+  });
+});
+
+// Flashcards públicas de un usuario (para su perfil)
+router.get('/users/:userId/flashcards', optionalAuth, async (req: AuthenticatedRequest, res) => {
+  const userId = String(req.params.userId);
+  const sets = await prisma.flashcardSet.findMany({
+    where: { userId, visibility: 'PUBLIC' },
+    orderBy: { updatedAt: 'desc' },
+    include: {
+      _count: { select: { flashcards: true } },
+    },
+  });
+
+  res.json({
+    sets: sets.map((s) => ({
+      id: s.id,
+      title: s.title,
+      description: s.description ?? '',
+      visibility: s.visibility,
+      userId: s.userId,
+      cardCount: s._count.flashcards,
+      createdAt: s.createdAt.toISOString(),
+      updatedAt: s.updatedAt.toISOString(),
+    })),
+  });
+});
+
+function parseTags(raw: string): string[] {
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((tag): tag is string => typeof tag === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+function toQuizSummary<T extends { tags: string }>(quiz: T, isFavorite: boolean) {
+  return {
+    ...quiz,
+    tags: parseTags(quiz.tags),
+    isFavorite,
+  };
+}
+
+async function getFavoriteIds(userId: string | undefined, quizIds: string[]): Promise<Set<string>> {
+  if (!userId || quizIds.length === 0) return new Set();
+  const rows = await prisma.favorite.findMany({
+    where: { userId, quizId: { in: quizIds } },
+    select: { quizId: true },
+  });
+  return new Set(rows.map((row) => row.quizId));
+}
+
 export default router;

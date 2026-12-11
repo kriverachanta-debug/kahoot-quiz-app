@@ -161,3 +161,17 @@ export async function importFlashcards(setId: string, flashcards: Array<{ front:
     body: JSON.stringify(flashcards),
   });
 }
+
+/* ==================== Perfil de usuario (público) ==================== */
+
+export async function listUserQuizzes(userId: string): Promise<{ quizzes: import('../types').QuizSummary[] }> {
+  return apiFetch(`/api/folders/users/${userId}/quizzes`);
+}
+
+export async function listUserFavorites(userId: string): Promise<{ quizzes: import('../types').QuizSummary[] }> {
+  return apiFetch(`/api/folders/users/${userId}/favorites`);
+}
+
+export async function listUserFlashcardSets(userId: string): Promise<{ sets: import('../types').FlashcardSetSummary[] }> {
+  return apiFetch(`/api/folders/users/${userId}/flashcards`);
+}
