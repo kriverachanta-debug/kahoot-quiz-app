@@ -417,4 +417,99 @@ router.post(
   }
 );
 
+// Exportar tarjetas de un set a JSON
+router.get('/:setId/export', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const setId = String(req.params.setId);
+
+  const set = await prisma.flashcardSet.findUnique({ where: { id: setId } });
+  if (!set) {
+    res.status(404).json({ error: 'Set de flashcards no encontrado.' });
+    return;
+  }
+  if (set.userId !== req.user!.userId) {
+    res.status(403).json({ error: 'No eres el dueño de este set.' });
+    return;
+  }
+
+  const flashcards = await prisma.flashcard.findMany({
+    where: { setId },
+    orderBy: { orderIndex: 'asc' },
+    select: { front: true, back: true, orderIndex: true },
+  });
+
+  const exportData = {
+    title: set.title,
+    description: set.description,
+    visibility: set.visibility,
+    flashcards: flashcards.map((fc) => ({
+      front: fc.front,
+      back: fc.back,
+    })),
+  };
+
+  res.setHeader('Content-Disposition', `attachment; filename="${set.title.replace(/[^a-z0-9]/gi, '_')}_flashcards.json"`);
+  res.setHeader('Content-Type', 'application/json');
+  res.json(exportData);
+});
+
+// Importar tarjetas a un set desde JSON
+router.post('/:setId/import', requireAuth, async (req: AuthenticatedRequest, res) => {
+  const setId = String(req.params.setId);
+
+  const set = await prisma.flashcardSet.findUnique({ where: { id: setId } });
+  if (!set) {
+    res.status(404).json({ error: 'Set de flashcards no encontrado.' });
+    return;
+  }
+  if (set.userId !== req.user!.userId) {
+    res.status(403).json({ error: 'No eres el dueño de este set.' });
+    return;
+  }
+
+  let imported: Array<{ front: string; back: string }>;
+  try {
+    imported = Array.isArray(req.body) ? req.body : req.body.flashcards;
+    if (!Array.isArray(imported) || imported.length === 0) {
+      throw new Error('El archivo debe contener un array de tarjetas.');
+    }
+  } catch {
+    res.status(400).json({ error: 'Formato de archivo inválido. Se esperaba un array de tarjetas.' });
+    return;
+  }
+
+  // Validar cada tarjeta
+  for (const card of imported) {
+    if (typeof card.front !== 'string' || card.front.trim().length === 0) {
+      res.status(400).json({ error: 'Cada tarjeta debe tener un frente (pregunta) no vacío.' });
+      return;
+    }
+    if (typeof card.back !== 'string' || card.back.trim().length === 0) {
+      res.status(400).json({ error: 'Cada tarjeta debe tener un reverso (respuesta) no vacío.' });
+      return;
+    }
+  }
+
+  // Obtener el orden máximo actual
+  const maxOrder = await prisma.flashcard.aggregate({
+    where: { setId },
+    _max: { orderIndex: true },
+  });
+  let nextOrder = Number(maxOrder._max.orderIndex ?? -1) + 1;
+
+  const created = await prisma.flashcard.createMany({
+    data: imported.map((card) => ({
+      setId,
+      front: card.front.trim(),
+      back: card.back.trim(),
+      orderIndex: nextOrder++,
+    })),
+  });
+
+  res.status(201).json({
+    ok: true,
+    imported: created.count,
+    message: `Se importaron ${created.count} tarjeta(s) correctamente.`,
+  });
+});
+
 export default router;
