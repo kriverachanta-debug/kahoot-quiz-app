@@ -1,7 +1,7 @@
 const MUTE_KEY = 'quizpulse_sound_muted';
 
 let audioCtx: AudioContext | null = null;
-let muted = typeof window !== 'undefined' && localStorage.getItem(MUTE_KEY) === 'true';
+let muted = typeof window !== 'undefined' ? localStorage.getItem(MUTE_KEY) === 'true' : false;
 const listeners = new Set<(isMuted: boolean) => void>();
 
 function getAudioContext(): AudioContext | null {

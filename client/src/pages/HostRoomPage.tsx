@@ -345,7 +345,7 @@ export function HostRoomPage() {
           <p className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
             Vista de Host · Sala {code}
           </p>
-          <h2 className="text-2xl font-black text-slate-900 sm:text-4xl dark:text-slate-100">{question.prompt}</h2>
+          <h2 className="text-base font-black leading-snug text-slate-900 sm:text-xl md:text-3xl dark:text-slate-100">{question.prompt}</h2>
           {question.imageUrl && (
             <img
               src={question.imageUrl}
@@ -364,7 +364,7 @@ export function HostRoomPage() {
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-100 text-xs font-black text-violet-950 dark:bg-violet-500/25 dark:text-violet-100">
                 {idx + 1}
               </span>
-              <span className="font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
+              <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
             </div>
           ))}
         </div>
