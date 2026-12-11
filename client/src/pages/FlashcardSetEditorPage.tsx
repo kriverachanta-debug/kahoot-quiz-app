@@ -338,6 +338,10 @@ export function FlashcardSetEditorPage() {
                   setCards(nextCards);
                   setImportError('');
                 }}
+                onImportLocal={(nextCards) => {
+                  setCards(nextCards);
+                  setImportError('');
+                }}
                 onError={setImportError}
               />
               <button
