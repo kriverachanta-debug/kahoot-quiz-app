@@ -106,35 +106,6 @@ export function Navbar() {
         </Link>
 
         <nav className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={toggleTheme}
-            title={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
-            aria-label={isDark ? 'Activar modo claro' : 'Activar modo oscuro'}
-            className="inline-flex items-center justify-center rounded-xl border border-violet-200 bg-violet-50 p-2 text-slate-800 transition hover:bg-violet-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            {isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-violet-700" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={toggleSound}
-            title={muted ? 'Activar sonidos' : 'Silenciar sonidos'}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 text-xs font-bold text-slate-800 transition hover:bg-violet-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            {muted ? (
-              <>
-                <VolumeX className="h-4 w-4 text-rose-600 dark:text-rose-400" />
-                <span className="hidden sm:inline">Silencio</span>
-              </>
-            ) : (
-              <>
-                <Volume2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />
-                <span className="hidden sm:inline">Sonido</span>
-              </>
-            )}
-          </button>
-
           <Link
             to="/join"
             className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-200 border border-emerald-300 px-3.5 py-2 text-sm font-bold text-slate-900 shadow-sm transition hover:bg-emerald-300 dark:border-emerald-500/50 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
@@ -146,7 +117,7 @@ export function Navbar() {
           {user && (
             <>
               {/* Menú desplegable: Crear */}
-              <DropdownMenu trigger={<span><PlusCircle className="h-4 w-4" /> Crear</span>}>
+              <DropdownMenu trigger={<span className="flex items-center gap-1.5"><PlusCircle className="h-4 w-4" /> Crear</span>}>
                 <DropdownItem
                   href="/quizzes/new"
                   icon={<PlusCircle className="h-4 w-4 text-violet-600" />}
@@ -164,7 +135,7 @@ export function Navbar() {
               </DropdownMenu>
 
               {/* Menú desplegable: Mi contenido */}
-              <DropdownMenu trigger={<span><FolderKanban className="h-4 w-4" /> Mi contenido</span>}>
+              <DropdownMenu trigger={<span className="flex items-center gap-1.5"><FolderKanban className="h-4 w-4" /> Mi contenido</span>}>
                 <DropdownItem
                   href="/my-quizzes"
                   icon={<FolderKanban className="h-4 w-4 text-violet-600" />}
@@ -191,7 +162,7 @@ export function Navbar() {
           )}
 
           {user ? (
-            <DropdownMenu trigger={<span><UserCheck className="h-4 w-4 text-violet-700 dark:text-violet-400" /> {user.username}</span>}>
+            <DropdownMenu trigger={<span className="flex items-center gap-1.5"><UserCheck className="h-4 w-4 text-violet-700 dark:text-violet-400" /> {user.username}</span>}>
               <DropdownItem
                 href={`/profile/${user.id}`}
                 icon={<UserCheck className="h-4 w-4 text-violet-600" />}
