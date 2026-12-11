@@ -8,6 +8,7 @@ interface FlashcardImportExportProps {
   title: string;
   flashcards: Flashcard[];
   onImport: (nextCards: Flashcard[]) => void;
+  onImportLocal?: (nextCards: Flashcard[]) => void;
   onError?: (message: string) => void;
 }
 
@@ -41,10 +42,13 @@ export function FlashcardImportExport({
   title,
   flashcards,
   onImport,
+  onImportLocal,
   onError,
 }: FlashcardImportExportProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [importing, setImporting] = useState(false);
+
+  const hasSetId = Boolean(setId && setId.trim().length > 0);
 
   const handleExport = () => {
     const payload = JSON.stringify(
@@ -100,6 +104,16 @@ export function FlashcardImportExport({
             setImporting(false);
             return;
           }
+        }
+
+        // Si no hay setId (set nuevo no guardado), importar localmente
+        if (!hasSetId) {
+          if (onImportLocal) {
+            onImportLocal(nextCards);
+            setImporting(false);
+            if (inputRef.current) inputRef.current.value = '';
+          }
+          return;
         }
 
         setImporting(true);
@@ -168,6 +182,12 @@ export function FlashcardImportExport({
       <span className="text-[10px] text-slate-400 dark:text-slate-500">
         <FileText className="h-3 w-3 mr-1 inline" /> .json o .txt
       </span>
+
+      {!hasSetId && (
+        <span className="text-[10px] text-amber-500 dark:text-amber-400 ml-2">
+          (Se guardarán al crear el set)
+        </span>
+      )}
     </div>
   );
 }
