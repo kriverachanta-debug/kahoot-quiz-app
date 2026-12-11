@@ -245,7 +245,7 @@ export function QuestionInteractiveView({
 
       {/* Question Prompt */}
       <div className="rounded-3xl border border-violet-200 bg-gradient-to-br from-white via-violet-50/70 to-sky-50/80 p-6 text-center shadow-md sm:p-8 dark:border-slate-700 dark:from-slate-900 dark:via-slate-900 dark:to-slate-800">
-        <h2 className="text-2xl font-extrabold leading-snug text-slate-900 sm:text-3xl dark:text-slate-100">
+        <h2 className="text-base font-extrabold leading-snug text-slate-900 sm:text-lg md:text-xl dark:text-slate-100">
           {question.prompt}
         </h2>
         {question.imageUrl && (
@@ -333,7 +333,7 @@ export function QuestionInteractiveView({
                 >
                   {style.badge}
                 </span>
-                <span className="flex-1 text-lg font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
+                <span className="flex-1 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
                 {evaluation && isRightAnswer && (
                   <Check className="h-6 w-6 shrink-0 text-emerald-800 dark:text-emerald-300" />
                 )}
@@ -381,7 +381,7 @@ export function QuestionInteractiveView({
                   >
                     {isSelected && <Check className="h-4 w-4 stroke-[3]" />}
                   </span>
-                  <span className="flex-1 text-lg font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
+                  <span className="flex-1 text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
                   {evaluation && isRightAnswer && (
                     <span className="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-bold text-white">
                       Correcta
@@ -443,7 +443,7 @@ export function QuestionInteractiveView({
                       >
                         {idx + 1}
                       </span>
-                      <span className="font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
+                      <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{opt.text}</span>
                     </div>
 
                     {pairedRight && (
@@ -498,7 +498,7 @@ export function QuestionInteractiveView({
                           : 'border-slate-200 bg-white/90 dark:border-slate-700 dark:bg-slate-800/60'
                     }`}
                   >
-                    <span className="font-bold text-slate-900 dark:text-slate-100">{rightText}</span>
+                    <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">{rightText}</span>
                     <span
                       className={`flex h-7 min-w-7 items-center justify-center rounded-lg px-2 text-xs font-black ${badgeClass}`}
                     >
