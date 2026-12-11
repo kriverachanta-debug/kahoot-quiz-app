@@ -155,7 +155,7 @@ export async function exportFlashcards(setId: string): Promise<any> {
   return res.json();
 }
 
-export async function importFlashcards(setId: string, flashcards: Array<{ front: string; back: string }>): Promise<{ ok: boolean; imported: number; message: string }> {
+export async function importFlashcards(setId: string, flashcards: Array<{ front: string | null; back: string | null; frontImageUrl: string | null; backImageUrl: string | null }>): Promise<{ ok: boolean; imported: number; message: string }> {
   return apiFetch(`/api/flashcards/${setId}/import`, {
     method: 'POST',
     body: JSON.stringify(flashcards),

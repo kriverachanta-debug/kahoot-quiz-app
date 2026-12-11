@@ -9,6 +9,7 @@ import {
   updateFlashcard,
   getFlashcardSet,
 } from '../lib/api';
+import { ImageUploadField } from '../components/ImageUploadField';
 import { FlashcardImportExport } from '../components/FlashcardImportExport';
 import {
   Flashcard,
@@ -18,7 +19,13 @@ import {
 interface FlashcardCardProps {
   card: Flashcard;
   position: number;
-  onUpdate: (id: string, front: string, back: string) => void;
+  onUpdate: (
+    id: string,
+    front: string | null,
+    back: string | null,
+    frontImageUrl: string | null,
+    backImageUrl: string | null
+  ) => void;
   onDelete: (id: string) => void;
   isOwner: boolean;
 }
@@ -31,15 +38,22 @@ function FlashcardCard({
   isOwner,
 }: FlashcardCardProps) {
   const [editing, setEditing] = useState(false);
-  const [front, setFront] = useState(card.front);
-  const [back, setBack] = useState(card.back);
+  const [front, setFront] = useState(card.front ?? '');
+  const [back, setBack] = useState(card.back ?? '');
+  const [frontImageUrl, setFrontImageUrl] = useState(card.frontImageUrl ?? null);
+  const [backImageUrl, setBackImageUrl] = useState(card.backImageUrl ?? null);
   const [saving, setSaving] = useState(false);
 
   const handleSave = async () => {
     setSaving(true);
     try {
-      await updateFlashcard(card.id, { front, back });
-      onUpdate(card.id, front, back);
+      await updateFlashcard(card.id, {
+        front: front || null,
+        back: back || null,
+        frontImageUrl,
+        backImageUrl,
+      });
+      onUpdate(card.id, front || null, back || null, frontImageUrl, backImageUrl);
       setEditing(false);
     } catch (err) {
       alert('No se pudo actualizar la tarjeta.');
@@ -58,20 +72,44 @@ function FlashcardCard({
       </div>
 
       {editing ? (
-        <div className="flex-1 min-w-0 space-y-2">
-          <input
-            value={front}
-            onChange={(e) => setFront(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-violet-500"
-            placeholder="Frente"
-          />
-          <input
-            value={back}
-            onChange={(e) => setBack(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-violet-500"
-            placeholder="Atrás"
-          />
-          <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0 space-y-3">
+          <div className="flex flex-col gap-2">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Frente
+            </label>
+            <input
+              value={front}
+              onChange={(e) => setFront(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-violet-500"
+              placeholder="Escribe la pregunta..."
+            />
+            <ImageUploadField
+              label="Imagen del frente (opcional)"
+              value={frontImageUrl}
+              onChange={setFrontImageUrl}
+              hint="PNG, JPG, WEBP o GIF (máx. 4 MB)"
+              previewClassName="h-24"
+            />
+          </div>
+          <div className="flex flex-col gap-2">
+            <label className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              Reverso
+            </label>
+            <input
+              value={back}
+              onChange={(e) => setBack(e.target.value)}
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-violet-400 focus:outline-none dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100 dark:focus:border-violet-500"
+              placeholder="Escribe la respuesta..."
+            />
+            <ImageUploadField
+              label="Imagen del reverso (opcional)"
+              value={backImageUrl}
+              onChange={setBackImageUrl}
+              hint="PNG, JPG, WEBP o GIF (máx. 4 MB)"
+              previewClassName="h-24"
+            />
+          </div>
+          <div className="flex items-center justify-end gap-2">
             <button
               onClick={handleSave}
               disabled={saving}
@@ -81,8 +119,10 @@ function FlashcardCard({
             </button>
             <button
               onClick={() => {
-                setFront(card.front);
-                setBack(card.back);
+                setFront(card.front ?? '');
+                setBack(card.back ?? '');
+                setFrontImageUrl(card.frontImageUrl ?? null);
+                setBackImageUrl(card.backImageUrl ?? null);
                 setEditing(false);
               }}
               className="px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-600 transition hover:bg-slate-50 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:bg-slate-700"
@@ -92,9 +132,25 @@ function FlashcardCard({
           </div>
         </div>
       ) : (
-        <div className="flex-1 min-w-0">
-          <p className="font-bold text-slate-900 dark:text-slate-100 truncation">{card.front}</p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 truncation">{card.back}</p>
+        <div className="flex-1 min-w-0 flex flex-col gap-2">
+          {card.frontImageUrl ? (
+            <img
+              src={card.frontImageUrl}
+              alt={card.front ?? 'Imagen'}
+              className="max-h-32 w-auto max-w-full rounded-xl object-contain border border-slate-200 dark:border-slate-700"
+            />
+          ) : (
+            <p className="font-bold text-slate-900 dark:text-slate-100 truncation">{card.front || ''}</p>
+          )}
+          {card.backImageUrl ? (
+            <img
+              src={card.backImageUrl}
+              alt={card.back ?? 'Imagen'}
+              className="max-h-32 w-auto max-w-full rounded-xl object-contain border border-slate-200 dark:border-slate-700"
+            />
+          ) : (
+            <p className="text-xs text-slate-500 dark:text-slate-400 truncation">{card.back || ''}</p>
+          )}
         </div>
       )}
 
@@ -140,7 +196,14 @@ export function FlashcardSetEditorPage() {
         setTitle(res.set.title);
         setDescription(res.set.description);
         setVisibility(res.set.visibility);
-        setCards(res.flashcards.map((c, idx) => ({ ...c, orderIndex: idx })));
+        setCards(
+          res.flashcards.map((c, idx) => ({
+            ...c,
+            orderIndex: idx,
+            front: c.front ?? '',
+            back: c.back ?? '',
+          }))
+        );
         setError('');
       })
       .catch((err) => setError((err as Error).message))
@@ -154,7 +217,14 @@ export function FlashcardSetEditorPage() {
   const addCard = () => {
     setCards((prev) => [
       ...prev,
-      { id: `temp-${Date.now()}`, front: '', back: '', orderIndex: prev.length },
+      {
+        id: `temp-${Date.now()}`,
+        front: '',
+        back: '',
+        frontImageUrl: null,
+        backImageUrl: null,
+        orderIndex: prev.length,
+      },
     ]);
   };
 
@@ -162,9 +232,17 @@ export function FlashcardSetEditorPage() {
     setCards((prev) => prev.filter((c) => c.id !== id));
   };
 
-  const updateCard = (id: string, front: string, back: string) => {
+  const updateCard = (
+    id: string,
+    front: string | null,
+    back: string | null,
+    frontImageUrl: string | null,
+    backImageUrl: string | null
+  ) => {
     setCards((prev) =>
-      prev.map((c) => (c.id === id ? { ...c, front, back } : c))
+      prev.map((c) =>
+        c.id === id ? { ...c, front, back, frontImageUrl, backImageUrl } : c
+      )
     );
   };
 
@@ -185,21 +263,34 @@ export function FlashcardSetEditorPage() {
         // Actualizar tarjetas existentes y agregar nuevas
         for (const card of cards) {
           if (card.id.startsWith('temp-')) {
-            const res = await addFlashcard(id, { front: card.front, back: card.back });
+            const res = await addFlashcard(id, {
+              front: card.front || '',
+              back: card.back || '',
+              frontImageUrl: card.frontImageUrl,
+              backImageUrl: card.backImageUrl,
+            });
             // Reemplazar ID temporal con el real
             setCards((prev) =>
               prev.map((c) => (c.id === card.id ? { ...c, id: res.card.id } : c))
             );
           } else {
-            await updateFlashcard(card.id, { front: card.front, back: card.back });
+            await updateFlashcard(card.id, {
+              front: card.front || '',
+              back: card.back || '',
+              frontImageUrl: card.frontImageUrl,
+              backImageUrl: card.backImageUrl,
+            });
           }
         }
-
-        // Eliminar tarjetas que ya no estén (no implementado aquí por simplicidad, se puede agregar)
       } else {
         const res = await createFlashcardSet(payload);
         for (const card of cards) {
-          await addFlashcard(res.set.id, { front: card.front, back: card.back });
+          await addFlashcard(res.set.id, {
+            front: card.front || '',
+            back: card.back || '',
+            frontImageUrl: card.frontImageUrl,
+            backImageUrl: card.backImageUrl,
+          });
         }
       }
 
@@ -296,7 +387,7 @@ export function FlashcardSetEditorPage() {
                   : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              <GlobeIcon className="h-4 w-4" /> Público
+              Público
             </button>
             <button
               type="button"
@@ -307,7 +398,7 @@ export function FlashcardSetEditorPage() {
                   : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-400 dark:hover:text-white'
               }`}
             >
-              <LockIcon className="h-4 w-4" /> Privado
+              Privado
             </button>
           </div>
         </div>
@@ -381,48 +472,12 @@ export function FlashcardSetEditorPage() {
         <div className="flex justify-end pt-4">
           <Link
             to="/flashcards"
-            className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+            className="inline-flex items-center gap-2 rounded-2xl border border-violet-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
             <ArrowLeft className="h-4 w-4" /> Cancelar
           </Link>
         </div>
       </form>
     </div>
-  );
-}
-
-function GlobeIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 019-9"
-      />
-    </svg>
-  );
-}
-
-function LockIcon({ className }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      viewBox="0 0 24 24"
-      stroke="currentColor"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-      />
-    </svg>
   );
 }
