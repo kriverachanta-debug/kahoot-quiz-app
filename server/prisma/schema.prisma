@@ -146,6 +146,8 @@ model Flashcard {
   flashcardSet  FlashcardSet @relation(fields: [setId], references: [id], onDelete: Cascade)
   front         String   @db.VarChar(2000) // Pregunta
   back          String   @db.VarChar(2000) // Respuesta
+  frontImageUrl String?  @db.VarChar(1000) // Imagen opcional en el frente
+  backImageUrl  String?  @db.VarChar(1000) // Imagen opcional en el reverso
   orderIndex    Int
   createdAt     DateTime @default(now())
 }

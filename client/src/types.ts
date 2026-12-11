@@ -144,8 +144,10 @@ export type FlashcardVisibility = 'PUBLIC' | 'PRIVATE';
 
 export interface Flashcard {
   id: string;
-  front: string;
-  back: string;
+  front: string | null;
+  back: string | null;
+  frontImageUrl: string | null;
+  backImageUrl: string | null;
   orderIndex: number;
 }
 
@@ -180,13 +182,17 @@ export interface UpdateFlashcardSetInput {
 }
 
 export interface CreateFlashcardInput {
-  front: string;
-  back: string;
+  front: string | null;
+  back: string | null;
+  frontImageUrl: string | null;
+  backImageUrl: string | null;
 }
 
 export interface UpdateFlashcardInput {
-  front?: string;
-  back?: string;
+  front?: string | null;
+  back?: string | null;
+  frontImageUrl?: string | null;
+  backImageUrl?: string | null;
 }
 
 export interface ReorderFlashcardsInput {

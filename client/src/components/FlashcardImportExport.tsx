@@ -15,7 +15,12 @@ interface FlashcardImportExportProps {
 function isFlashcard(value: unknown): value is Flashcard {
   if (!value || typeof value !== 'object') return false;
   const c = value as Record<string, unknown>;
-  return typeof c.front === 'string' && typeof c.back === 'string';
+  return (
+    typeof c.front === 'string' &&
+    typeof c.back === 'string' &&
+    (c.frontImageUrl === undefined || typeof c.frontImageUrl === 'string') &&
+    (c.backImageUrl === undefined || typeof c.backImageUrl === 'string')
+  );
 }
 
 function parseImportedFlashcards(raw: unknown): Flashcard[] | null {
@@ -31,6 +36,8 @@ function parseImportedFlashcards(raw: unknown): Flashcard[] | null {
       id: `import-${Date.now()}-${i}`,
       front: items[i].front.trim(),
       back: items[i].back.trim(),
+      frontImageUrl: items[i].frontImageUrl ?? null,
+      backImageUrl: items[i].backImageUrl ?? null,
       orderIndex: i,
     });
   }
@@ -117,7 +124,15 @@ export function FlashcardImportExport({
         }
 
         setImporting(true);
-        importFlashcards(setId, nextCards.map((c) => ({ front: c.front, back: c.back })))
+        importFlashcards(
+          setId,
+          nextCards.map((c) => ({
+            front: c.front,
+            back: c.back,
+            frontImageUrl: c.frontImageUrl,
+            backImageUrl: c.backImageUrl,
+          }))
+        )
           .then((res) => {
             if (res.ok) {
               onImport(nextCards);

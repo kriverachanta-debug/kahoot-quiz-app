@@ -19,14 +19,63 @@ const updateFlashcardSetSchema = z.object({
   visibility: flashcardVisibilitySchema.optional(),
 });
 
+const imageUrlSchema = z
+  .string()
+  .trim()
+  .max(1024)
+  .optional()
+  .nullable()
+  .transform((value) => (value && value.length > 0 ? value : null))
+  .refine(
+    (value) =>
+      value === null ||
+      value.startsWith('/uploads/') ||
+      /^https?:\/\//i.test(value),
+    'URL de imagen inválida.'
+  );
+
 const createFlashcardSchema = z.object({
-  front: z.string().trim().min(1, 'La cara delantera es obligatoria.').max(2000),
-  back: z.string().trim().min(1, 'La cara trasera es obligatoria.').max(2000),
+  front: z.string().trim().max(2000).optional(),
+  back: z.string().trim().max(2000).optional(),
+  frontImageUrl: imageUrlSchema,
+  backImageUrl: imageUrlSchema,
+}).superRefine((data, ctx) => {
+  if ((!data.front || data.front.trim().length === 0) && !data.frontImageUrl) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'La cara delantera debe tener texto o una imagen.',
+      path: ['front'],
+    });
+  }
+  if ((!data.back || data.back.trim().length === 0) && !data.backImageUrl) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'La cara trasera debe tener texto o una imagen.',
+      path: ['back'],
+    });
+  }
 });
 
 const updateFlashcardSchema = z.object({
-  front: z.string().trim().min(1, 'La cara delantera es obligatoria.').max(2000).optional(),
-  back: z.string().trim().min(1, 'La cara trasera es obligatoria.').max(2000).optional(),
+  front: z.string().trim().max(2000).optional(),
+  back: z.string().trim().max(2000).optional(),
+  frontImageUrl: imageUrlSchema,
+  backImageUrl: imageUrlSchema,
+}).superRefine((data, ctx) => {
+  if (data.front !== undefined && (!data.front || data.front.trim().length === 0) && !data.frontImageUrl) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'La cara delantera debe tener texto o una imagen.',
+      path: ['front'],
+    });
+  }
+  if (data.back !== undefined && (!data.back || data.back.trim().length === 0) && !data.backImageUrl) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'La cara trasera debe tener texto o una imagen.',
+      path: ['back'],
+    });
+  }
 });
 
 const reorderFlashcardsSchema = z.object({
@@ -43,7 +92,7 @@ function toFlashcardSet(set: {
   updatedAt: Date;
   _count?: { flashcards: number };
   user?: { id: string; username: string };
-  flashcards?: Array<{ id: string; front: string; back: string; orderIndex: number }>;
+  flashcards?: Array<{ id: string; front: string | null; back: string | null; frontImageUrl: string | null; backImageUrl: string | null; orderIndex: number }>;
 }) {
   return {
     id: set.id,
@@ -125,6 +174,8 @@ router.get('/:id', optionalAuth, async (req: AuthenticatedRequest, res) => {
       id: fc.id,
       front: fc.front,
       back: fc.back,
+      frontImageUrl: fc.frontImageUrl,
+      backImageUrl: fc.backImageUrl,
       orderIndex: fc.orderIndex,
     })),
   });
@@ -217,7 +268,7 @@ router.post('/:setId/cards', requireAuth, async (req: AuthenticatedRequest, res)
     return;
   }
 
-  const { front, back } = parsed.data;
+  const { front, back, frontImageUrl, backImageUrl } = parsed.data;
 
   const maxOrder = await prisma.flashcard.aggregate({
     where: { setId },
@@ -228,13 +279,15 @@ router.post('/:setId/cards', requireAuth, async (req: AuthenticatedRequest, res)
   const card = await prisma.flashcard.create({
     data: {
       setId,
-      front,
-      back,
+      front: front ?? '',
+      back: back ?? '',
+      frontImageUrl,
+      backImageUrl,
       orderIndex: nextOrder,
     },
   });
 
-  res.status(201).json({ card: { id: card.id, front: card.front, back: card.back, orderIndex: card.orderIndex } });
+  res.status(201).json({ card: { id: card.id, front: card.front, back: card.back, frontImageUrl: card.frontImageUrl, backImageUrl: card.backImageUrl, orderIndex: card.orderIndex } });
 });
 
 // Editar una tarjeta
@@ -258,12 +311,19 @@ router.put('/cards/:cardId', requireAuth, async (req: AuthenticatedRequest, res)
     return;
   }
 
+  const { front, back, frontImageUrl, backImageUrl } = parsed.data;
+
   const updated = await prisma.flashcard.update({
     where: { id: cardId },
-    data: parsed.data,
+    data: {
+      ...(front !== undefined && { front }),
+      ...(back !== undefined && { back }),
+      ...(frontImageUrl !== undefined && { frontImageUrl }),
+      ...(backImageUrl !== undefined && { backImageUrl }),
+    },
   });
 
-  res.json({ card: { id: updated.id, front: updated.front, back: updated.back, orderIndex: updated.orderIndex } });
+  res.json({ card: { id: updated.id, front: updated.front, back: updated.back, frontImageUrl: updated.frontImageUrl, backImageUrl: updated.backImageUrl, orderIndex: updated.orderIndex } });
 });
 
 // Eliminar una tarjeta
@@ -393,6 +453,7 @@ router.post(
             return {
               front: q.prompt,
               back: correctAnswer,
+              frontImageUrl: q.imageUrl,
               orderIndex: idx,
             };
           }),
@@ -411,6 +472,8 @@ router.post(
         id: fc.id,
         front: fc.front,
         back: fc.back,
+        frontImageUrl: fc.frontImageUrl,
+        backImageUrl: fc.backImageUrl,
         orderIndex: fc.orderIndex,
       })),
     });
@@ -434,7 +497,7 @@ router.get('/:setId/export', requireAuth, async (req: AuthenticatedRequest, res)
   const flashcards = await prisma.flashcard.findMany({
     where: { setId },
     orderBy: { orderIndex: 'asc' },
-    select: { front: true, back: true, orderIndex: true },
+    select: { front: true, back: true, frontImageUrl: true, backImageUrl: true, orderIndex: true },
   });
 
   const exportData = {
@@ -444,6 +507,8 @@ router.get('/:setId/export', requireAuth, async (req: AuthenticatedRequest, res)
     flashcards: flashcards.map((fc) => ({
       front: fc.front,
       back: fc.back,
+      frontImageUrl: fc.frontImageUrl,
+      backImageUrl: fc.backImageUrl,
     })),
   };
 
@@ -466,7 +531,12 @@ router.post('/:setId/import', requireAuth, async (req: AuthenticatedRequest, res
     return;
   }
 
-  let imported: Array<{ front: string; back: string }>;
+  let imported: Array<{
+    front: string | null;
+    back: string | null;
+    frontImageUrl: string | null;
+    backImageUrl: string | null;
+  }>;
   try {
     imported = Array.isArray(req.body) ? req.body : req.body.flashcards;
     if (!Array.isArray(imported) || imported.length === 0) {
@@ -479,12 +549,14 @@ router.post('/:setId/import', requireAuth, async (req: AuthenticatedRequest, res
 
   // Validar cada tarjeta
   for (const card of imported) {
-    if (typeof card.front !== 'string' || card.front.trim().length === 0) {
-      res.status(400).json({ error: 'Cada tarjeta debe tener un frente (pregunta) no vacío.' });
+    const hasFrontText = typeof card.front === 'string' && card.front.trim().length > 0;
+    const hasBackText = typeof card.back === 'string' && card.back.trim().length > 0;
+    if (!hasFrontText && !card.frontImageUrl) {
+      res.status(400).json({ error: 'Cada tarjeta debe tener texto o imagen en el frente.' });
       return;
     }
-    if (typeof card.back !== 'string' || card.back.trim().length === 0) {
-      res.status(400).json({ error: 'Cada tarjeta debe tener un reverso (respuesta) no vacío.' });
+    if (!hasBackText && !card.backImageUrl) {
+      res.status(400).json({ error: 'Cada tarjeta debe tener texto o imagen en el reverso.' });
       return;
     }
   }
@@ -499,8 +571,10 @@ router.post('/:setId/import', requireAuth, async (req: AuthenticatedRequest, res
   const created = await prisma.flashcard.createMany({
     data: imported.map((card) => ({
       setId,
-      front: card.front.trim(),
-      back: card.back.trim(),
+      front: card.front ? card.front.trim() : '',
+      back: card.back ? card.back.trim() : '',
+      frontImageUrl: card.frontImageUrl ?? null,
+      backImageUrl: card.backImageUrl ?? null,
       orderIndex: nextOrder++,
     })),
   });

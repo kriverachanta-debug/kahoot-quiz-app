@@ -50,9 +50,19 @@ export function Flashcard({ card, isFlipped = false, onFlip, className }: Flashc
               Tarjeta {card.orderIndex + 1}
             </span>
           </div>
-          <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 leading-relaxed text-center">
-            {card.front}
-          </h3>
+
+          {card.frontImageUrl ? (
+            <img
+              src={card.frontImageUrl}
+              alt="Imagen de la pregunta"
+              className="max-h-64 w-auto max-w-full rounded-xl object-contain mb-4 shadow-sm border border-slate-200 dark:border-slate-700"
+            />
+          ) : (
+            <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 leading-relaxed text-center">
+              {card.front || ''}
+            </h3>
+          )}
+
           <div className="mt-8 flex items-center justify-center">
             <span className="text-xs text-slate-400 dark:text-slate-500 italic">
               Haz clic para voltear
@@ -77,9 +87,19 @@ export function Flashcard({ card, isFlipped = false, onFlip, className }: Flashc
               Tarjeta {card.orderIndex + 1}
             </span>
           </div>
-          <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 leading-relaxed text-center">
-            {card.back}
-          </h3>
+
+          {card.backImageUrl ? (
+            <img
+              src={card.backImageUrl}
+              alt="Imagen de la respuesta"
+              className="max-h-64 w-auto max-w-full rounded-xl object-contain mb-4 shadow-sm border border-slate-200 dark:border-slate-700"
+            />
+          ) : (
+            <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 leading-relaxed text-center">
+              {card.back || ''}
+            </h3>
+          )}
+
           <div className="mt-8 flex items-center justify-center">
             <span className="text-xs text-slate-400 dark:text-slate-500 italic">
               Haz clic para volver
