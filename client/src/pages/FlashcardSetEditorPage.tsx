@@ -113,11 +113,13 @@ function FlashcardCard({
             <button
               onClick={handleSave}
               disabled={saving}
+              type="button"
               className="px-3 py-1.5 rounded-xl border border-violet-300 bg-violet-50 text-xs font-bold text-slate-900 transition hover:bg-violet-100 disabled:opacity-50 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
             >
               {saving ? 'Guardando...' : 'Guardar'}
             </button>
             <button
+              type="button"
               onClick={() => {
                 setFront(card.front ?? '');
                 setBack(card.back ?? '');
@@ -157,12 +159,14 @@ function FlashcardCard({
       {isOwner && (
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => setEditing((prev) => !prev)}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-200"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
           <button
+            type="button"
             onClick={() => onDelete(card.id)}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-100 hover:text-rose-600 dark:hover:bg-rose-500/20 dark:hover:text-rose-400"
           >
