@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { Plus, Trash2, Save, ArrowLeft, RotateCcw } from 'lucide-react';
+import { Plus, Trash2, Save, ArrowLeft, Edit } from 'lucide-react';
 import {
   createFlashcardSet,
   updateFlashcardSet,
@@ -163,7 +163,7 @@ function FlashcardCard({
             onClick={() => setEditing((prev) => !prev)}
             className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-700 dark:hover:text-slate-200"
           >
-            <RotateCcw className="h-4 w-4" />
+            <Edit className="h-4 w-4" />
           </button>
           <button
             type="button"

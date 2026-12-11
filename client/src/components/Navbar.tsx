@@ -48,16 +48,18 @@ export function DropdownMenu({ trigger, children }: DropdownMenuProps) {
 
 interface DropdownItemProps {
   children: React.ReactNode;
-  href: string;
+  href?: string;
   active?: boolean;
   icon?: React.ReactNode;
+  onClick?: () => void;
 }
 
-function DropdownItem({ children, href, active, icon }: DropdownItemProps) {
+function DropdownItem({ children, href, active, icon, onClick }: DropdownItemProps) {
   const isActive = active || false;
   return (
     <Link
-      to={href}
+      to={href || '#'}
+      onClick={onClick}
       className={`flex items-center gap-2 px-4 py-3 text-sm transition ${
         isActive
           ? 'bg-violet-50 text-violet-900 dark:bg-violet-900/20 dark:text-violet-200'
@@ -189,22 +191,39 @@ export function Navbar() {
           )}
 
           {user ? (
-            <div className="flex items-center gap-2 pl-1">
-              <span className="hidden items-center gap-1.5 rounded-full border border-violet-200 bg-violet-50 px-3 py-1.5 text-xs font-bold text-slate-800 sm:inline-flex dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-                <UserCheck className="h-3.5 w-3.5 text-violet-700 dark:text-violet-400" />
-                {user.username}
-              </span>
-              <button
+            <DropdownMenu trigger={<span><UserCheck className="h-4 w-4 text-violet-700 dark:text-violet-400" /> {user.username}</span>}>
+              <DropdownItem
+                href={`/profile/${user.id}`}
+                icon={<UserCheck className="h-4 w-4 text-violet-600" />}
+                active={location.pathname === `/profile/${user.id}`}
+              >
+                Mi perfil
+              </DropdownItem>
+              <DropdownItem
+                href="#"
+                icon={<>{isDark ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4 text-violet-700" />}</>}
+                onClick={() => toggleTheme()}
+              >
+                {isDark ? 'Modo claro' : 'Modo oscuro'}
+              </DropdownItem>
+              <DropdownItem
+                href="#"
+                icon={<>{muted ? <VolumeX className="h-4 w-4 text-rose-600 dark:text-rose-400" /> : <Volume2 className="h-4 w-4 text-emerald-700 dark:text-emerald-400" />}</>}
+                onClick={toggleSound}
+              >
+                {muted ? 'Activar sonidos' : 'Silenciar sonidos'}
+              </DropdownItem>
+              <DropdownItem
+                href="#"
+                icon={<LogOut className="h-4 w-4 text-rose-600 dark:text-rose-400" />}
                 onClick={() => {
                   logout();
                   navigate('/');
                 }}
-                className="inline-flex items-center gap-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700 dark:hover:text-white"
               >
-                <LogOut className="h-3.5 w-3.5" />
                 Salir
-              </button>
-            </div>
+              </DropdownItem>
+            </DropdownMenu>
           ) : (
             <Link
               to="/auth"
