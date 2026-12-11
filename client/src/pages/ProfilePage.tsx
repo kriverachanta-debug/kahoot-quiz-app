@@ -23,12 +23,16 @@ export function ProfilePage({ userId }: ProfilePageProps) {
   const loadProfile = useCallback(() => {
     if (!userId) return;
     setLoading(true);
+    setError('');
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+
     Promise.all([
-      apiFetch<{ user: { id: string; username: string } }>(`/api/folders/users/${userId}`),
-      apiFetch<{ folders: FolderSummary[] }>(`/api/folders/users/${userId}/folders`),
-      apiFetch<{ quizzes: QuizSummary[] }>(`/api/folders/users/${userId}/quizzes`),
-      apiFetch<{ quizzes: QuizSummary[] }>(`/api/folders/users/${userId}/favorites`),
-      apiFetch<{ sets: FlashcardSetSummary[] }>(`/api/folders/users/${userId}/flashcards`),
+      apiFetch<{ user: { id: string; username: string } }>(`/api/folders/users/${userId}`, { signal: controller.signal }),
+      apiFetch<{ folders: FolderSummary[] }>(`/api/folders/users/${userId}/folders`, { signal: controller.signal }),
+      apiFetch<{ quizzes: QuizSummary[] }>(`/api/folders/users/${userId}/quizzes`, { signal: controller.signal }),
+      apiFetch<{ quizzes: QuizSummary[] }>(`/api/folders/users/${userId}/favorites`, { signal: controller.signal }),
+      apiFetch<{ sets: FlashcardSetSummary[] }>(`/api/folders/users/${userId}/flashcards`, { signal: controller.signal }),
     ])
       .then(([userRes, foldersRes, quizzesRes, favoritesRes, flashcardsRes]) => {
         setOwner(userRes.user);
@@ -38,8 +42,17 @@ export function ProfilePage({ userId }: ProfilePageProps) {
         setFlashcardSets(flashcardsRes.sets);
         setError('');
       })
-      .catch((err) => setError((err as Error).message))
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        if (err.name === 'AbortError') {
+          setError('El servidor no respondió. Verifica que esté corriendo en el puerto 4000.');
+        } else {
+          setError((err as Error).message);
+        }
+      })
+      .finally(() => {
+        clearTimeout(timeoutId);
+        setLoading(false);
+      });
   }, [userId]);
 
   useEffect(() => {

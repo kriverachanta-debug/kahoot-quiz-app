@@ -38,7 +38,7 @@ export function DropdownMenu({ trigger, children }: DropdownMenuProps) {
         <ChevronDown className="h-3.5 w-3.5" />
       </button>
       {open && (
-        <div className="absolute right-0 mt-2 w-56 rounded-xl border border-violet-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900 z-50">
+        <div className="absolute right-0 mt-0 w-56 rounded-xl border border-violet-200 bg-white shadow-lg dark:border-slate-700 dark:bg-slate-900 z-50">
           {children}
         </div>
       )}
