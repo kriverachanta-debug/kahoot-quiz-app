@@ -4,28 +4,45 @@ import { Flashcard as FlashcardType } from '../types';
 
 interface FlashcardProps {
   card: FlashcardType;
+  isFlipped?: boolean;
+  onFlip?: () => void;
   className?: string;
 }
 
-export function Flashcard({ card, className }: FlashcardProps) {
-  const [isFlipped, setIsFlipped] = useState(false);
+export function Flashcard({ card, isFlipped = false, onFlip, className }: FlashcardProps) {
+  const [localIsFlipped, setLocalIsFlipped] = useState(isFlipped);
+
+  const flipped = isFlipped !== undefined ? isFlipped : localIsFlipped;
 
   const handleFlip = () => {
-    setIsFlipped((prev) => !prev);
+    if (onFlip) {
+      onFlip();
+    } else {
+      setLocalIsFlipped((prev) => !prev);
+    }
   };
 
   return (
     <div
-      className={`relative w-full max-w-md aspect-[3/4] perspective-1000 ${className ?? ''}`}
+      className={`relative w-full max-w-md aspect-[3/4] perspective-1000 cursor-pointer ${className ?? ''}`}
+      onClick={handleFlip}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleFlip();
+        }
+      }}
     >
       {/* Front card */}
       <div
         className={`absolute inset-0 rounded-2xl border border-violet-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900 backface-hidden ${
-          isFlipped ? 'transform rotate-y-180' : ''
+          flipped ? 'transform rotate-y-180' : ''
         } transition-transform duration-500 ease-in-out`}
       >
-        <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col h-full items-center justify-center">
+          <div className="flex items-center justify-between mb-4 w-full">
             <span className="inline-flex items-center gap-1 rounded-full border border-violet-200 px-3 py-1 text-xs font-bold text-violet-900 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-200">
               <RotateCcw className="h-3 w-3" /> Pregunta
             </span>
@@ -33,28 +50,26 @@ export function Flashcard({ card, className }: FlashcardProps) {
               Tarjeta {card.orderIndex + 1}
             </span>
           </div>
-          <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mb-6 leading-relaxed">
+          <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 leading-relaxed text-center">
             {card.front}
           </h3>
-          <button
-            onClick={handleFlip}
-            className="inline-flex items-center gap-2 rounded-xl border border-violet-300 bg-violet-50 px-4 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-violet-100 dark:border-violet-500/40 dark:bg-violet-500/20 dark:text-violet-100 dark:hover:bg-violet-500/30"
-          >
-            Voltear
-            <RotateCcw className="h-4 w-4" />
-          </button>
+          <div className="mt-8 flex items-center justify-center">
+            <span className="text-xs text-slate-400 dark:text-slate-500 italic">
+              Haz clic para voltear
+            </span>
+          </div>
         </div>
       </div>
 
       {/* Back card */}
       <div
         className={`absolute inset-0 rounded-2xl border border-violet-200 bg-white p-6 shadow-xl dark:border-slate-700 dark:bg-slate-900 backface-hidden ${
-          isFlipped ? '' : 'transform -rotate-y-180'
+          flipped ? '' : 'transform -rotate-y-180'
         } transition-transform duration-500 ease-in-out`}
-        style={{ transform: isFlipped ? 'rotateY(0deg)' : 'rotateY(-180deg)' }}
+        style={{ transform: flipped ? 'rotateY(0deg)' : 'rotateY(-180deg)' }}
       >
-        <div className="flex flex-col h-full">
-          <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-col h-full items-center justify-center">
+          <div className="flex items-center justify-between mb-4 w-full">
             <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-900 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-200">
               <Check className="h-3 w-3" /> Respuesta
             </span>
@@ -62,16 +77,14 @@ export function Flashcard({ card, className }: FlashcardProps) {
               Tarjeta {card.orderIndex + 1}
             </span>
           </div>
-          <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 mb-6 leading-relaxed">
+          <h3 className="text-2xl font-black text-slate-900 dark:text-slate-100 leading-relaxed text-center">
             {card.back}
           </h3>
-          <button
-            onClick={handleFlip}
-            className="inline-flex items-center gap-2 rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-emerald-100 dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-100 dark:hover:bg-emerald-500/30"
-          >
-            Volver
-            <RotateCcw className="h-4 w-4" />
-          </button>
+          <div className="mt-8 flex items-center justify-center">
+            <span className="text-xs text-slate-400 dark:text-slate-500 italic">
+              Haz clic para volver
+            </span>
+          </div>
         </div>
       </div>
     </div>
