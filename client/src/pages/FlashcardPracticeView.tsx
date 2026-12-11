@@ -127,7 +127,7 @@ export function FlashcardPracticeView() {
       </div>
 
       <div className="mb-8 flex items-center justify-center min-h-[320px]">
-        <Flashcard card={currentCard} />
+        <Flashcard card={currentCard} isFlipped={showAnswer} onFlip={handleFlip} />
       </div>
 
       <div className="flex items-center justify-between">
